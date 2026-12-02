@@ -8,6 +8,8 @@ export function fmt(v: number, s: { fmt: Fmt; unit?: string }): string {
   else if (s.fmt === 'dec2') str = v.toFixed(2);
   else if (s.fmt === 'dec1') str = v.toFixed(1);
   else str = String(Math.round(v));
+  // 0으로 반올림된 음수(−0.0004 → ‘-.000’)는 부호를 뗀다. ‘−0.0’은 0보다 작은 값처럼 읽힌다.
+  if (/^-[0.]+$/.test(str)) str = str.slice(1);
   return str.replace('-', '−') + (s.unit ?? '');
 }
 

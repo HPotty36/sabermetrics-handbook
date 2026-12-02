@@ -1,5 +1,6 @@
 // 빌드 때 콘텐츠를 검사하는 순수 함수. Astro에 의존하지 않아 테스트에서 바로 불러 쓴다.
 import { avgCaption, fmt, type Fmt } from './format.ts';
+import { norm } from './search.ts';
 
 export const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -129,6 +130,38 @@ export function validateHandbook({ terms, stubs, ladders }: HandbookRefs): strin
   for (const s of stubIds) {
     if (!laddered.has(s)) problems.push(`stubs.json › ${s}: 어느 사다리에도 없다. 준비 중 용어는 사다리에서만 보인다`);
   }
+  // 홈은 두 입구와 주제로만 용어를 보인다. 모든 용어가 주제 하나 이상에 있어야 홈에서 닿는다(CLAUDE.md).
+  for (const t of terms) {
+    if (!laddered.has(t.id)) problems.push(`terms/${t.id}.json: 어느 주제(ladders.json)에도 없다. 용어는 주제 하나 이상에 넣는다`);
+  }
+  return problems;
+}
+
+/**
+ * 검색 이름이 용어 사이에서 겹치지 않는지 본다(정규화한 뒤). 이름과 별칭은 두 언어 것을 함께 본다.
+ * - 별칭이 다른 용어의 이름과 같으면 그 별칭으로는 제 용어가 맨 앞에 오지 않는다(이름이 별칭보다 앞이다).
+ * - 두 용어가 같은 별칭을 가지면 어느 쪽이 먼저인지를 뜻이 아니라 레벨과 파일 순서가 정한다.
+ * - 이름끼리 같으면 둘을 가를 수 없다.
+ */
+export function validateSearchNames(terms: { id: string; names: string[]; aliases: string[] }[]): string[] {
+  const owners = new Map<string, { id: string; kind: '이름' | '별칭' }[]>();
+  for (const t of terms) {
+    const seen = new Set<string>();
+    for (const [kind, list] of [['이름', t.names], ['별칭', t.aliases]] as const) {
+      for (const raw of list) {
+        const k = norm(raw);
+        if (!k || seen.has(k)) continue;
+        seen.add(k);
+        owners.set(k, [...(owners.get(k) ?? []), { id: t.id, kind }]);
+      }
+    }
+  }
+  const problems: string[] = [];
+  for (const [k, list] of owners) {
+    if (list.length < 2) continue;
+    const who = list.map((o) => `${o.id}(${o.kind})`).join(', ');
+    problems.push(`검색 이름 ‘${k}’가 여러 용어에 있다: ${who}. 별칭은 한 용어에만 두고, 따로 용어가 된 이름은 별칭에서 뺀다`);
+  }
   return problems;
 }
 
@@ -193,16 +226,19 @@ export function validateEnglish(ko: KoSide[], en: EnSide[]): string[] {
       const es = e.scale;
       if (Boolean(ks.avg) !== Boolean(es.avg)) problems.push(`${where} › scale.avg: 한국어 파일과 있고 없음이 다르다`);
       if (Boolean(ks.kbo) !== Boolean(es.kbo)) problems.push(`${where} › scale.kbo: 한국어 파일과 있고 없음이 다르다`);
-      if (ks.kbo && es.kbo && avgCaption({ v: ks.kbo.v, t: es.kbo }, ks) === es.kbo) {
-        problems.push(`${where} › scale.kbo: KBO 평균 숫자 ${fmt(ks.kbo.v, ks)}가 글에 그대로 들어 있어야 한다`);
+      // 화면은 평균 설명에서 큰 숫자와 같은 표기를 뺀다(avgCaption). 표기가 다르면(‘27%’와 ‘27.0%’) 빠지지 않고 숫자가 두 번 나온다.
+      // 이 경우를 언어마다 따로 본다. KBO 평균은 두 언어 모두 숫자를 적고, MLB 평균은 숫자를 적었으면 두 언어가 같은 표기다.
+      const has = (v: number, t: string) => avgCaption({ v, t }, ks) !== t;
+      if (ks.kbo && es.kbo) {
+        for (const [lang, t] of [['한국어', ks.kbo.t], ['영어', es.kbo]] as const) {
+          if (!has(ks.kbo.v, t)) problems.push(`${where} › scale.kbo: ${lang} 글에 KBO 평균 숫자 ${fmt(ks.kbo.v, ks)}가 그대로 들어 있어야 한다`);
+        }
       }
       if (Boolean(ks.note) !== Boolean(es.note)) problems.push(`${where} › scale.note: 한국어 파일과 있고 없음이 다르다`);
       const values = (ms: { v: number }[]) => ms.map((m) => m.v).sort((a, b) => a - b).join(',');
       if (values(ks.marks) !== values(es.marks)) problems.push(`${where} › scale.marks: 눈금 숫자(v)가 한국어 파일과 다르다`);
-      // 화면은 평균 설명에서 큰 숫자와 겹치는 부분을 뺀다(avgCaption). 한국어에 숫자가 있으면 영어에도 같은 표기로 있어야 한다.
-      const koHasNumber = ks.avg && avgCaption(ks.avg, ks) !== ks.avg.t;
-      if (ks.avg && es.avg && koHasNumber && avgCaption({ v: ks.avg.v, t: es.avg }, ks) === es.avg) {
-        problems.push(`${where} › scale.avg: 평균 숫자 ${fmt(ks.avg.v, ks)}가 글에 그대로 들어 있어야 한다`);
+      if (ks.avg && es.avg && has(ks.avg.v, ks.avg.t) !== has(ks.avg.v, es.avg)) {
+        problems.push(`${where} › scale.avg: 평균 숫자 ${fmt(ks.avg.v, ks)}가 ${has(ks.avg.v, ks.avg.t) ? '영어' : '한국어'} 글에는 이 표기 그대로 없다`);
       }
     }
     const urls = (ss: { u: string }[]) => ss.map((s) => s.u).join('\n');

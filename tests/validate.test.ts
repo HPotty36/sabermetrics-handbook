@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { scaleIssues, validateEnglish, validateHandbook } from '../src/lib/validate.ts';
+import { scaleIssues, validateEnglish, validateHandbook, validateSearchNames } from '../src/lib/validate.ts';
 
 const handbook = () => ({
   terms: [
@@ -41,7 +41,7 @@ test('related의 자기 참조와 중복을 잡는다', () => {
 
 test('사다리 단계가 없는 id를 가리키면 잡는다', () => {
   const h = handbook();
-  h.ladders[0].steps = ['avg', 'ops', 'wobaa'];
+  h.ladders[0].steps = ['avg', 'ops', 'woba', 'wobaa'];
   const problems = validateHandbook(h);
   assert.equal(problems.length, 1);
   assert.match(problems[0], /ladders\.json/);
@@ -51,7 +51,7 @@ test('사다리 단계가 없는 id를 가리키면 잡는다', () => {
 
 test('사다리 안의 중복 단계를 잡는다', () => {
   const h = handbook();
-  h.ladders[0].steps = ['avg', 'ops', 'ops'];
+  h.ladders[0].steps = ['avg', 'ops', 'ops', 'woba'];
   assert.equal(validateHandbook(h).length, 1);
 });
 
@@ -79,9 +79,30 @@ test('어느 사다리에도 없는 준비 중 용어를 잡는다', () => {
   assert.match(problems[0], /era/);
 });
 
+test('어느 주제에도 없는 용어를 잡는다', () => {
+  const h = handbook();
+  h.ladders[0].steps = ['avg', 'ops'];
+  const problems = validateHandbook(h);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /terms\/woba\.json: 어느 주제/);
+});
+
+test('검색 이름이 여러 용어에 있으면 잡는다', () => {
+  const ok = [
+    { id: 'batspeed', names: ['Bat Speed', '배트 스피드'], aliases: ['배트스피드', 'swing speed'] },
+    { id: 'blast', names: ['Blast', '블라스트'], aliases: ['blasts'] },
+  ];
+  assert.deepEqual(validateSearchNames(ok), []);
+  // 별칭이 다른 용어의 이름과 같다(정규화하면 ‘batspeed’)
+  assert.match(validateSearchNames([ok[0], { ...ok[1], aliases: ['bat-speed'] }])[0], /batspeed\(이름\), blast\(별칭\)/);
+  // 두 용어가 같은 별칭을 가진다
+  assert.match(validateSearchNames([ok[0], { ...ok[1], aliases: ['Swing Speed'] }])[0], /swingspeed/);
+});
+
 test('kebab-case가 아닌 파일 이름(id)을 잡는다', () => {
   const h = handbook();
   h.terms.push({ id: 'Stuff_Plus', related: ['ops'] });
+  h.ladders[0].steps.push('Stuff_Plus');
   assert.equal(validateHandbook(h).length, 1);
 });
 
@@ -181,6 +202,16 @@ test('눈금 숫자, 평균 표기, 출처 URL이 다르면 잡는다', () => {
   en[0].sources.reverse();
   const problems = validateEnglish(ko, en);
   assert.equal(problems.length, 3);
+});
+
+test('평균 숫자를 한 언어에만 같은 표기로 적으면 잡는다(빠지지 않고 두 번 나온다)', () => {
+  const { ko, en } = pair();
+  ko[0].scale.avg.t = '2026 MLB 평균 4.170';
+  assert.match(validateEnglish(ko, en)[0], /scale\.avg: .*한국어 글/);
+  const p = pair();
+  p.ko[0].scale.avg.t = '평균 (정의상)';
+  p.en[0].scale.avg = 'average (by definition)';
+  assert.deepEqual(validateEnglish(p.ko, p.en), []);
 });
 
 test('한쪽에만 있는 부분(오해, 눈금)을 잡는다', () => {
