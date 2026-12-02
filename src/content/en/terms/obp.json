@@ -12,8 +12,8 @@
     "marks": [
       { "v": 0.29, "t": "Very poor" },
       { "v": 0.34, "t": "Above average" },
-      { "v": 0.37, "t": "Good" },
-      { "v": 0.39, "t": "Elite" }
+      { "v": 0.37, "t": "Great" },
+      { "v": 0.39, "t": "Excellent" }
     ],
     "note": "Approximate cutoffs for one MLB season."
   },

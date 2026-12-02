@@ -356,16 +356,87 @@ KBO 정규시즌 리그 합계(10팀, 팀당 144경기). Baseball-Reference의 K
 - **익스텐션·액티브 스핀·송구 속도** (MLB 용어집): 정의는 같다. 용어집의 순서와 예(키 크고 팔 긴 투수, 미식축구 공, 달려오며 던지는 외야수, 세 번 튀는 송구)를 따르던 문장을 바꿨다. 익스텐션 계산값: 투수판에서 홈까지 60.5피트, 2026 포심 평균 6.5피트에서 놓으면 54피트, 7.0피트면 53.5피트라 약 0.9% 짧다.
 - 검색 별칭: CSW%의 ‘헛스윙’, ‘루킹스트라이크’를 뺐다(헛스윙은 헛스윙%로, 루킹 스트라이크는 CSW%의 한국어 이름에 이미 있다). 헛스윙%에 ‘헛스윙’, ‘헛스윙 비율’, whiffs, swinging strike(s), K-BB%에 ‘삼진 볼넷’, ERA+에 era minus, K%에 k per 9, WPA에 clutch를 더했다.
 
+## 2026-12-02 3차 리뷰 대조 (타격·스윙 지표 18개)
+
+세 번째 내용 리뷰(2026-11-26)가 짚은 곳을 원문과 다시 대조했다. 원문을 다시 열어 숫자와 정의를 대조한 18개(스퀘어드업%, 어택 앵글, 어택 디렉션, 스윙 틸트, 스윙 길이, 발사각, 스위트 스팟%, 파크 팩터, 출루율, OPS, wRC+, BsR, 배럴, BABIP, 타율, xBA, 타구 속도, BB%)는 `checked`를 이날로 올렸다.
+
+### 다시 받은 원 자료 (이날 다시 열었다)
+
+- Baseball Savant 스윙 궤적 리그 행(CSV, 주소 끝에 `&csv=true`): https://baseballsavant.mlb.com/leaderboard/bat-tracking/swing-path-attack-angle?gameType=Regular&minSwings=q&seasonStart=2026&seasonEnd=2026&type=league (2025는 연도만 바꾼다)
+  - 2026: `swing_tilt` 32.32, `attack_angle` 10.12, `attack_direction` −2.13(음수가 당겨 치는 쪽), `ideal_attack_angle_rate` 0.509, 경쟁 스윙 297,751
+  - 2025: 32.22, 10.03, −1.76, 0.510, 297,284
+- Baseball Savant 배트 트래킹 리그 행: https://baseballsavant.mlb.com/leaderboard/bat-tracking?minSwings=q&seasonStart=2026&seasonEnd=2026&type=league&gameType=Regular
+  - 2026: 스퀘어드업 스윙 대비 24.73%, 접촉 대비 32.29%, 스윙 길이 7.320ft
+  - 2025: 25.51%, 33.40%, 7.309ft
+- Baseball Savant 배트 트래킹 규정 타자 209명: https://baseballsavant.mlb.com/leaderboard/bat-tracking?gameType=Regular&minSwings=q&seasonStart=2026&seasonEnd=2026&type=batter
+  - 스퀘어드업(스윙 대비) 하위 10% 20.0 / 가운데 25.0 / 상위 10% 31.7, 스윙 길이 6.8 / 7.35 / 7.8ft (예전 기록과 같다)
+- Baseball Savant 리그 페이지의 ‘MLB’ 행: https://baseballsavant.mlb.com/league?season=2026 , https://baseballsavant.mlb.com/league?season=2025
+  - 2026: 타율 .244, 출루율 .318, 배럴 7.7%, 타구 속도 88.8mph, 발사각 13.9°, xBA .243, 스위트 스팟% 33.7
+  - 2025: 타율 .245, 출루율 .315, 배럴 8.6%, 타구 속도 89.4mph, 발사각 13.5°, xBA .243, 스위트 스팟% 34.1
+- Baseball Savant 커스텀 리더보드(규정 타석 135명):
+  - 배럴·BABIP: https://baseballsavant.mlb.com/leaderboard/custom?year=2026&type=batter&min=q&selections=pa,barrel_batted_rate,babip — 배럴 3.5 / 8.8 / 13.7%, BABIP .258 / .292 / .336 (예전 기록과 같다)
+  - 그 밖: https://baseballsavant.mlb.com/leaderboard/custom?year=2026&type=batter&min=q&selections=pa,on_base_percent,slg_percent,isolated_power,bb_percent,xba,sweet_spot_percent,oz_swing_percent,whiff_percent — 스위트 스팟% 30.4 / 34.3 / 38.7, xBA .224 / .255 / .283, BB% 5.7 / 9.2 / 13.2
+- Baseball-Reference 리그 합계 행
+  - MLB 2026: https://www.baseball-reference.com/leagues/majors/2026-standard-batting.shtml — 타율 .244, 출루율 .318, 장타율 .400, OPS .719. BB% = 16,337 ÷ 183,849 = 8.9%. BABIP = (39,849 − 5,575) ÷ (163,329 − 40,700 − 5,575 + 1,298) = .2896
+  - MLB 2025: 출루율 .315, OPS .719, BB% = 15,379 ÷ 182,926 = 8.4%
+  - KBO 2026: https://www.baseball-reference.com/register/league.cgi?id=163dcec5 — 타율 .268, 출루율 .346, OPS .751. BB% = 5,319 ÷ 56,732 = 9.4%. BABIP = (13,277 − 1,366) ÷ (49,548 − 11,054 − 1,366 + 437) = .3171
+  - KBO 2025: https://www.baseball-reference.com/register/league.cgi?id=4e296e3b — 타율 .262, 출루율 .338, OPS .727. BB% = 5,123 ÷ 55,995 = 9.1%. BABIP = .3122
+  - MLB 2026 투구: https://www.baseball-reference.com/leagues/majors/2026-standard-pitching.shtml — 득점 21,769, 이닝 43,079⅔(아웃 129,239)
+
+### 용어별
+
+- **스퀘어드업%**: MLB 용어집 ‘Squared-up Rate’(80% 이상이면 스퀘어드업, 최대 타구 속도는 배트 끝에서 4~9인치 안쪽에서만, 2024년 첫 달 스퀘어드업 타구 .371/.656, 아닌 타구 .126/.142)와 ‘Blasts’(스퀘어드업 비율 × 100 + 배트 스피드 ≥ 164)로 대조했다. https://www.mlb.com/glossary/statcast/squared-up , https://www.mlb.com/glossary/statcast/bat-tracking-blasts
+  - 틀린 것: deep[2]의 ‘스퀘어드업에 빠른 스윙까지 겹친 타구는 블라스트’. 블라스트는 두 값의 합(≥ 164)으로 정하므로, 빠른 스윙(75mph 이상)이 아니어도 블라스트가 될 수 있고 빠른 스윙에 스퀘어드업이어도 아닐 수 있다. 가상의 예(70mph·94% = 164 → 블라스트, 80mph·82% = 162 → 아님)로 바꿨다.
+- **어택 앵글**: MLB 용어집 ‘Attack Angle’, ‘Ideal Attack Angle’(이상적 범위 5~20°가 타자에게 가장 가치 있는 구간, 정타라면 각도가 높을수록 뜬공이 되기 쉽다). 2025년 5월 변경 기록, 2026년 6월 스윙 타이밍·Miss Distance 변경 기록도 맞다. https://www.mlb.com/glossary/statcast/attack-angle , https://www.mlb.com/glossary/statcast/ideal-attack-angle
+  - 틀린 것: 흔한 오해의 답(‘배트 진입 각도가 공의 진입 각도(VAA)와 비슷할수록 정타 확률이 오른다’)은 출처 다섯 곳 어디에도 없고, 쓰인 대로면 부호도 맞지 않았다(포심 VAA는 2026 MLB −4.6°, 이상적 어택 앵글은 +5~20°). 용어집의 5~20°와 뜬공 이야기로 바꿨다.
+- **어택 디렉션**: MLB 용어집 ‘Attack Direction’(중견수 쪽 0°, pull·oppo, 헛스윙이면 배트와 공의 길이 엇갈린 지점, 시즌 평균 약 15° pull ~ 10° oppo, 타이밍에 따라 크게 바뀐다)과 위 리그 행(2026 2.1° pull, 2025 1.8°). https://www.mlb.com/glossary/statcast/attack-direction
+  - 고친 것: easy·deep 네 문단이 용어집을 차례대로 따라가고 있었다(‘가운데 0도 근처에 머무는 경우’는 용어집의 선수 예에서 온 문장). 우타자의 몸쪽·바깥쪽 공 장면, 리그 평균이 0이 아닌 뜻으로 다시 쓰고 범위는 용어집 출처를 밝혔다.
+- **스윙 틸트**: MLB 용어집 ‘Swing Path (Tilt)’(0° 평평, 90° 골프, 시즌 평균 약 20~50°, 좋고 나쁨이 아니라 스윙의 종류, 높은 공 평평·낮은 공 가파름, 어택 앵글과의 차이)와 위 리그 행(2026 32.3°, 2025 32.2°). https://www.mlb.com/glossary/statcast/swing-path-tilt
+  - 고친 것: easy[1], deep[0], deep[1]이 용어집 문장 순서를 따라갔다. 범위는 용어집 출처를 밝히고, ‘낮은 공을 많이 상대한 시즌’, ‘가파른 면에서도 접촉 순간은 수평일 수 있다’는 예로 다시 썼다.
+- **스윙 길이**: MLB 용어집 ‘Swing Length’(배트 트래킹 시작(대개 150ms 전)부터 접촉까지 배트 머리의 3차원 이동 거리, 시즌 평균 6ft 조금 아래 ~ 8.5ft 넘게, 2024년 첫 달 짧은 스윙 .258/.359/헛스윙 19%, 긴 스윙 .235/.422/30%)와 위 리그 행·분포. https://www.mlb.com/glossary/statcast/swing-length
+  - 고친 것: deep[2]가 용어집의 ‘겹치지만 완전하지 않다’를 따라갔다. 길이와 배트 스피드가 무엇을 재는지로 다시 썼다. 그림 설명의 ‘길면 배트 스피드를 내기 쉽다’는 출처가 없어 뺐다(용어집은 둘의 겹침이 완전하지 않다고만 적었다).
+- **발사각**: MLB 용어집 ‘Launch Angle’(땅볼 10° 미만, 라인드라이브 10~25°, 뜬공 25~50°, 팝업 50° 초과, 타자 평균은 번트 제외, 투수 평균은 맞은 타구, 스위트 스팟 8~32°)와 Savant 리그 행(2026 13.9°, 2025 13.5°). https://www.mlb.com/glossary/statcast/launch-angle
+  - 고친 것: easy[1], deep[1]이 용어집 문장을 따라갔다. 투수 쪽부터 쓰고 평균의 계산 범위는 출처를 밝혔다.
+- **스위트 스팟%**: MLB 용어집 ‘Sweet Spot’(8~32°, Savant 표기 LA SwSp%, 하드히트%(95mph 이상)와 함께, 둘을 함께 보는 분류는 배럴)과 Savant 리그 행(2026 33.7%, 2025 34.1%), 규정 타석 분포. https://www.mlb.com/glossary/statcast/sweet-spot
+  - 고친 것: easy[0](‘흔히 배트 중심에 맞았다고 할 때의…’)와 deep[0](‘용어집도 하드히트%와 함께 쓰라고 권한다… 배럴’)이 용어집 문장을 옮긴 것이었다. 가상의 약한 20° 타구 예로 다시 썼다.
+- **파크 팩터**: MLB 용어집 ‘Ballpark Factor’(홈구장 경기 득점 ÷ 원정 경기 득점, 상대가 다르면 조금 보정), FanGraphs Library(5년 회귀, 절반으로 줄여 보임, 105 = 득점 10% 더, 보정에는 절반만), Savant 파크 팩터(100 평균, 타자·투수마다 좌우를 나눠 다른 구장과 견줌, `key_num_years_rolling` 3, 지금 2024–2026). https://www.mlb.com/glossary/advanced-stats/park-factor , https://library.fangraphs.com/principles/park-factors/ , https://baseballsavant.mlb.com/leaderboard/statcast-park-factors
+  - 고친 것: deep[0]이 용어집 정의와 순서를 따라갔다. 정의는 수식에 있으므로, 팀 실력이 나눗셈에서 지워지는 까닭과 원정이 리그 나머지 구장의 섞음이라는 점으로 다시 쓰고 보정은 용어집 출처를 밝혔다. 검색 별칭 ‘PF’를 더했다.
+- **출루율**: MLB 용어집 ‘On-base Percentage’(실책·야수선택·낫아웃 제외, 희생번트 제외, 1940~50년대 다저스의 Branch Rickey와 Allan Roth, 1984년 공식 기록), FanGraphs Library OBP(경험칙 표 .390 Excellent / .370 Great / .340 Above Average / .320 Average / .310 Below Average / .300 Poor / .290 Awful, 분모에 희생번트·타격방해 없음). 2026 MLB .318(2025 .315), KBO .346(2025 .338), 출루율 − 타율은 MLB 74포인트, KBO 78포인트. https://www.mlb.com/glossary/standard-stats/on-base-percentage , https://library.fangraphs.com/offense/obp/
+  - 고친 것: easy[0](‘가장 기본적인 일은 아웃당하지 않는 것… 27개’)은 FanGraphs 첫 문장, deep[0]의 희생번트 이유(‘대개 벤치의 작전’)와 deep[1]의 역사 문장은 용어집 문장, ‘머니볼’ 구절은 FanGraphs 문장을 따라갔다. 이닝 단위 장면, 희생플라이가 출루율을 깎는 점으로 다시 쓰고, 희생번트의 이유와 머니볼 구절은 뺐다. 영어 검색 별칭 ‘on base’를 더했다(‘on-base’도 같은 이름으로 정규화된다).
+- **OPS**: FanGraphs Library ‘OPS and OPS+’(출루율이 장타율보다 득점에 대략 두 배, ‘x1.8 to be exact’, 경험칙 표 1.000 / .900 / .800 / .710 / .670 / .600 / .570). 2026 MLB .719(2025 .719), KBO .751(2025 .727). https://library.fangraphs.com/offense/ops/
+  - 틀린 것: deep[1]의 ‘1.7~1.8배쯤으로 보는 분석이 많다’는 출처가 없었다. ‘FanGraphs Library는 약 1.8배로 본다’로 고쳤다.
+- **wRC+**: FanGraphs Library ‘wRC and wRC+’(야수 평균 100, 투수 제외 리그 wRC/PA로 나눔, 경험칙 표 160 Excellent / 140 Great / 115 Above Average / 100 Average / 80 Below Average / 75 Poor / 60 Awful). https://library.fangraphs.com/offense/wrc/
+  - 틀린 것: 눈금 80의 이름이 ‘부진’(Poor)이었는데 표에서 80은 Below Average, Poor는 75다. ‘평균 이하’(Below average)로 고쳤다.
+- **BsR**: FanGraphs Library ‘BsR’(BsR = wSB + UBR + wGDP, 도루 0.2점 고정, 도루 실패 runCS = 2 × 아웃당 득점 + 0.075, 성공률 약 3분의 2가 손익 경계, 0이 평균·9~10점이 1승, UBR은 2002년부터·그 전은 wSB만, 1950년대 전 도루 실패 기록은 믿기 어렵다). https://library.fangraphs.com/offense/bsr/
+  - 틀린 것: 흔한 오해의 답(도루 40개·실패 25개 vs 20개·2개)은 FanGraphs의 예를 그대로 옮긴 것이었고, deep[1]도 FanGraphs의 ‘Things to Remember’를 거의 옮겼다.
+  - 계산값: 2026 MLB 아웃당 득점 = 21,769 ÷ 129,239 = 0.168, runCS = 2 × 0.168 + 0.075 = 0.412 → 도루 실패 약 0.41점. 손익 경계 성공률 = 0.412 ÷ (0.2 + 0.412) = 67%라 FanGraphs의 ‘약 3분의 2’와 맞는다. 오해의 답을 이 계산으로 다시 썼다.
+- **배럴**: MLB 용어집 ‘Barrel’(98mph 이상, 98mph에서 26~30°, 116mph에서 8~50°, 비슷한 타구 .500/1.500 이상)과 Savant 리그 행(2026 7.7%, 2025 8.6%), 위 커스텀 리더보드 분포. https://www.mlb.com/glossary/statcast/barrel
+  - 고친 것: 눈금 메모의 2026 분포에 쓴 커스텀 리더보드(배럴·BABIP)가 `sources`에 없어서 더했다.
+- **BABIP**: 리그 값(위 Baseball-Reference 계산 MLB .290, KBO .317·.312)과 분포를 다시 확인했다. FanGraphs Library BABIP(수비·운·실력 세 요인).
+  - 고친 것: 분포에 쓴 커스텀 리더보드를 `sources`에 더했다. easy[0]의 ‘잘 맞은 타구가 정면으로·빗맞은 공이 떨어짐’ 장면은 타율, xBA, 타구 속도에도 있어서(네 곳) 여기서는 가상의 숫자 예(인플레이 타구 60개 중 18개 안타 = .300, 두 개 더 빠지면 .333)로 바꿨다. 이 장면은 xBA에만 남겼다.
+- **타율**: MLB 용어집 ‘Batting Average’, 2026 MLB .244(2025 .245), KBO .268(2025 .262).
+  - 고친 것: deep[1]의 같은 장면을 빼고, 타수에서 삼진과 홈런을 빼면 모두 인플레이 타구라 BABIP가 오르내리면 타율도 따라 움직인다는 설명으로 바꿨다.
+- **xBA**: MLB 용어집 ‘Expected Batting Average’(2015년 이후 비슷한 타구, 2019년 1월부터 땅볼·약한 타구에 시즌 스프린트 스피드, 삼진을 더해 시즌 값, 2017~18년 Hit Probability), Savant 리그 행 .243(2025 .243), 분포. 글은 그대로다(장면을 여기에 남겼다). https://www.mlb.com/glossary/statcast/expected-batting-average
+- **타구 속도**: MLB 용어집 ‘Exit Velocity’(안타·아웃·실책 모든 타구, 평균은 합 ÷ 타구 수, 투수에게도 쓴다), Savant 리그 행 88.8mph(2025 89.4mph). https://www.mlb.com/glossary/statcast/exit-velocity
+  - 고친 것: easy[1]의 같은 장면을 빼고, 똑같은 단타라도 세기가 다른 두 타구(가상의 110mph 땅볼, 60mph 내야안타)와 투수 쪽 읽기로 바꿨다. 영어 검색 별칭 ‘exit velocities’를 더했다.
+- **BB%**: MLB 용어집 ‘Walk Rate’(볼넷 ÷ 상대한 타자), FanGraphs Library ‘K% and BB%’(장타자는 볼넷·삼진이 모두 많고 투수가 피해 간다, 맞히는 타자는 둘 다 적다), 2026 MLB 8.9%(2025 8.4%), KBO 9.4%(2025 9.1%), 분포. https://www.mlb.com/glossary/advanced-stats/walk-rate , https://library.fangraphs.com/offense/rate-stats/
+  - 고친 것: deep[2]가 FanGraphs의 ‘Power hitters tend to have high strikeout and walk rates… Contact hitters are the opposite’를 순서대로 옮기고 있었다(리뷰가 짚지 않은 것). K%와 나란히 보는 법으로 다시 쓰고 출처를 밝혔다. 검색 별칭 ‘9이닝당 볼넷’, ‘walks per nine’, ‘walks per 9’를 더했다.
+
+### 눈금 이름 (2026-12-02, 정리하며)
+
+- 출루율 .37·.39와 wRC+ 140·160의 이름을 FanGraphs Library 경험칙 표에 맞췄다: 출루율 .370 Great(‘아주 좋음’), .390 Excellent(‘최상급’), wRC+ 140 Great(‘아주 좋음’), 160 Excellent(‘최상급’). 예전의 ‘좋음/정상급’, ‘올스타급/리그 최정상’은 표에 없는 말이었다. https://library.fangraphs.com/offense/obp/ , https://library.fangraphs.com/offense/wrc/
+
+
 ## 용어마다의 마지막 확인 날짜 (2026-10-29 정리)
 
 용어 파일의 `checked`(화면의 ‘마지막 확인’)는 그 용어의 숫자와 정의를 출처의 원문과 마지막으로 대조한 날이다. 이 파일과 커밋 기록으로 정했다. 글만 다듬거나 관련 용어만 더한 날(2026-10-26·27, 2026-10-28의 기존 용어)은 세지 않는다.
 
-- 2026-12-02 (10개): Stuff+, Location+, Pitching+, RE24, WPA, LI, 블로킹, OAA, DRS, SIERA(위 ‘2026-12-02 3차 리뷰 대조’).
-- 2026-11-19 (6개): 프레이밍, 퀄리티 스타트, CSW%, 배럴, IVB, BABIP(위 ‘2026-11-19 리뷰 대조’). DRS, RE24, LI는 2026-12-02로 옮겼다.
-- 2026-11-12 (1개): 파크 팩터(위 ‘2026-11-12 새 용어 2개’).
-- 2026-10-29 (7개): 어택 앵글, VAA(위 ‘2026-10-29 평균 시즌’), 블라스트, OPS, WAR, wRC+, xwOBA(위 ‘2026-10-29 원문 대조 (7개)’). OAA는 2026-12-02로 옮겼다.
-- 2026-10-28 (27개): 위 ‘2026-10-28 새 용어 35개’의 용어 가운데 프레이밍, DRS, RE24, LI, Location+, Pitching+, WPA, 블로킹을 뺀 것. 스프린트 스피드는 2026-10-29에 평균 설명만 고쳤고 숫자는 이날 확인한 값이라 이날로 둔다.
-- 2026-10-23 (13개): 타율, 배트 스피드, ERA, 타구 속도, FIP, 수비율, 하드히트%, K%, 회전수, 스윙 타이밍, 구속, wOBA, xFIP(SIERA, Stuff+는 2026-12-02로 옮겼다). 위 ‘2026-10-23 원문 대조’와 리그 평균 표의 2026-10-23 행(배럴·wOBA는 Savant 리그 행, CSW%는 Pitcher List에 리그 값이 없음을 확인).
+- 2026-12-02 (28개): 위 ‘2026-12-02 3차 리뷰 대조’의 Stuff+, Location+, Pitching+, RE24, WPA, LI, 블로킹, OAA, DRS, SIERA와 ‘2026-12-02 3차 리뷰 대조 (타격·스윙 지표 18개)’의 스퀘어드업%, 어택 앵글, 어택 디렉션, 스윙 틸트, 스윙 길이, 발사각, 스위트 스팟%, 파크 팩터, 출루율, OPS, wRC+, BsR, 배럴, BABIP, 타율, xBA, 타구 속도, BB%.
+- 2026-11-19 (4개): 프레이밍, 퀄리티 스타트, CSW%, IVB(위 ‘2026-11-19 리뷰 대조’).
+- 2026-10-29 (4개): VAA(위 ‘2026-10-29 평균 시즌’), 블라스트, WAR, xwOBA(위 ‘2026-10-29 원문 대조 (7개)’).
+- 2026-10-28 (17개): ABS 챌린지, 액티브 스핀, 팔 각도, 송구 속도, 주루 득점 가치, 체이스%, ERA+, 익스텐션, FRV, ISO, K-BB%, 팝 타임, 장타율, 스프린트 스피드, 헛스윙%, WHIP, xERA(위 ‘2026-10-28 새 용어 35개’). 스프린트 스피드는 2026-10-29에 평균 설명만 고쳤고 숫자는 이날 확인한 값이라 이날로 둔다.
+- 2026-10-23 (11개): 배트 스피드, ERA, FIP, 수비율, 하드히트%, K%, 회전수, 스윙 타이밍, 구속, wOBA, xFIP(위 ‘2026-10-23 원문 대조’와 리그 평균 표의 2026-10-23 행).
+- 날짜를 옮겨 간 기록: 2026-11-12의 파크 팩터, 2026-11-19의 배럴·BABIP·DRS·RE24·LI, 2026-10-29의 어택 앵글·OPS·wRC+·OAA, 2026-10-23의 타율·타구 속도·SIERA·Stuff+, 2026-10-28의 나머지는 2026-12-02로 옮겼다.
 
 ## 확인하지 못한 것 (2026-10-23 기준)
 
