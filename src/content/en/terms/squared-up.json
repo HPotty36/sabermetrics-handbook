@@ -18,7 +18,7 @@
   "deep": [
     "The maximum exit velocity only comes when the ball meets the sweet spot, about 4 to 9 inches from the end of the bat. Comparing actual exit velocity with that maximum tells you, in reverse, where on the bat the ball was hit.",
     "The leaderboard shows two versions, per swing and per contact. Whiffs count as 0% only in the per-swing version, so it always comes out lower.",
-    "In the first month of 2024, league-wide, squared-up balls hit .371 and slugged .656, while balls that weren't squared up hit .126 and slugged .142. Squared-up contact on a fast swing is counted separately as a blast."
+    "In the first month of 2024, league-wide, squared-up balls hit .371 and slugged .656, while balls that weren't squared up hit .126 and slugged .142. A blast is a swing whose squared-up percentage plus bat speed in mph reaches 164. A 70 mph swing that's 94% squared up is a blast; an 80 mph swing squared up at 82% isn't, fast as it is."
   ],
   "sources": [
     { "t": "MLB.com Glossary · Squared-Up", "u": "https://www.mlb.com/glossary/statcast/squared-up" },

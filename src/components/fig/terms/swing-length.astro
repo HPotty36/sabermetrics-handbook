@@ -13,12 +13,12 @@ const end = [C[0] + R, C[1]];
 const head = arrow(end[0] - 6, C[1] - 18, end[0], C[1] - 2, 8);
 const ko = {
   alt: '위에서 본 배트 머리의 길. 스윙을 시작해 공과 만날 때까지 움직인 거리가 스윙 길이다. 2026 MLB 평균 7.32피트.',
-  caption: '위에서 본 가상의 스윙. 배트 트래킹이 배트를 잡기 시작한 순간(대개 접촉 150ms 전)부터 공과 만날 때까지 배트 머리가 움직인 길이를 더한다. 2026 MLB 평균은 7.32피트였다. 짧으면 공을 더 오래 보고 결정할 수 있고, 길면 배트 스피드를 내기 쉽다.',
+  caption: '위에서 본 가상의 스윙. 배트 트래킹이 배트를 잡기 시작한 순간(대개 접촉 150ms 전)부터 공과 만날 때까지 배트 머리가 움직인 길이를 더한다. 2026 MLB 평균은 7.32피트였다. 짧으면 공을 더 오래 보고 결정할 수 있다.',
   start: '잡히기 시작(접촉 약 150ms 전)', end: '공과 만나는 순간', len: '스윙 길이 약 7.3피트', hands: '손',
 };
 const en: typeof ko = {
   alt: 'The path of the bat head seen from above. Swing length is the distance it travels from the start of the swing to contact. The 2026 MLB average was 7.32 feet.',
-  caption: 'A made-up swing from above. Add up how far the bat head travels from the moment bat tracking picks it up (usually about 150 ms before contact) to contact. The 2026 MLB average was 7.32 feet. Shorter lets a hitter wait longer before deciding; longer makes bat speed easier.',
+  caption: 'A made-up swing from above. Add up how far the bat head travels from the moment bat tracking picks it up (usually about 150 ms before contact) to contact. The 2026 MLB average was 7.32 feet. Shorter lets a hitter wait longer before deciding.',
   start: 'Picked up (~150 ms before)', end: 'Contact', len: 'Swing length ~7.3 ft', hands: 'Hands',
 };
 const L = lang === 'ko' ? ko : en;

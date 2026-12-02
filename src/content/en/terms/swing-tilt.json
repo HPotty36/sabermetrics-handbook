@@ -4,7 +4,7 @@
   "summary": "The angle between the ground and the path the bat traces in the 40 milliseconds before contact.",
   "easy": [
     "It's the tilt people mean by a 'level swing' or an 'uppercut.' Zero degrees is a perfectly flat swing parallel to the ground, and 90 would be a golf swing.",
-    "The 2026 MLB average was 32.3 degrees, and season averages run from around 20 for the flattest swings to around 50 for the steepest. Neither end is better; it describes the type of swing."
+    "The 2026 MLB average was 32.3 degrees, and the MLB glossary puts hitters' season averages anywhere from about 20 at the flat end to about 50 at the steep end. A bigger number isn't a better one. It records the shape of the swing, and there are power hitters at both ends."
   ],
   "scale": {
     "avg": "2026 MLB average 32° (2025: 32°)",
@@ -15,8 +15,8 @@
     "note": "The end marks are the rough range of season averages given in the MLB glossary."
   },
   "deep": [
-    "The same hitter's tilt changes with pitch location: flatter against high pitches, steeper against low ones.",
-    "It's easy to confuse with attack angle. Tilt is the slope of the whole plane the swing traces just before contact; attack angle is whether the sweet spot is moving up or down at the instant of contact.",
+    "A hitter's season average also depends on which pitches he swung at. Getting the bat to a low pitch takes a more upright path, so tilt goes up, while a high pitch lays the path down (MLB glossary). A season with an unusual share of low pitches can nudge the number up without any change in the swing itself.",
+    "The similar name makes it easy to mix up with attack angle, and both are vertical angles. Tilt treats the bat's path just before contact as a plane and measures how upright that plane stands; attack angle measures whether the sweet spot is rising or falling at the moment of contact. So a swing traveling on a steep 40-degree plane can still be moving almost level when it meets the ball.",
     "It came out in the May 2025 batch of Statcast swing metrics, with data going back to the 2023 All-Star break, when bat tracking began."
   ],
   "sources": [

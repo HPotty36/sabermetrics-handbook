@@ -10,7 +10,7 @@
     "avg": "League average 100 (by definition)",
     "marks": [
       { "v": 60, "t": "Very poor" },
-      { "v": 80, "t": "Poor" },
+      { "v": 80, "t": "Below average" },
       { "v": 115, "t": "Above average" },
       { "v": 140, "t": "All-Star level" },
       { "v": 160, "t": "Best in the league" }

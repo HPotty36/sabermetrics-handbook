@@ -22,7 +22,7 @@
   ],
   "myth": {
     "claim": "A higher attack angle means more power.",
-    "truth": "It has to fit the angle of the incoming pitch. If the bat's angle nearly matches the pitch's vertical approach angle (VAA), the bat stays in the ball's path longer and solid contact becomes more likely."
+    "truth": "Statcast counts 5 to 20 degrees as the range that produces the most value for hitters. The higher the angle, the more often even square contact turns into a fly ball, so going past 20 can cost a hitter."
   },
   "sources": [
     { "t": "MLB.com Glossary · Attack Angle", "u": "https://www.mlb.com/glossary/statcast/attack-angle" },

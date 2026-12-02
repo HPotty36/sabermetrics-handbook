@@ -17,7 +17,7 @@
   ],
   "summary": "홈런을 빼고, 페어 지역으로 날아간 타구 중에 안타가 된 비율.",
   "easy": [
-    "잘 맞은 타구가 유격수 정면으로 가서 잡히는 날이 있다. 반대로 빗맞은 공이 2루수와 우익수 사이에 툭 떨어지는 날도 있다. 인플레이 타구가 안타가 되느냐에는 운과 수비가 많이 섞인다.",
+    "가상의 타자가 한 달 동안 인플레이 타구 60개를 쳐서 18개가 안타였다면 BABIP는 .300이다. 그중 두 개만 야수 사이로 더 빠졌어도 .333이 된다. 공이 야수 사이로 빠지느냐는 타자 솜씨만으로 정해지지 않고, 상대 수비가 얼마나 넓게 막느냐와 운이 크게 끼어든다.",
     "BABIP는 그 부분만 떼어 본다. 어떤 타자의 BABIP가 평소보다 확 높다면, 실력이 늘었다기보다 공이 잘 떨어지고 있을 가능성이 크다."
   ],
   "scale": {
@@ -113,7 +113,11 @@
     {
       "t": "KBO 기록실 · 팀 기록",
       "u": "https://www.koreabaseball.com/Record/Team/Hitter/Basic1.aspx"
+    },
+    {
+      "t": "Baseball Savant · 2026 커스텀 리더보드 (규정 타석, 배럴·BABIP)",
+      "u": "https://baseballsavant.mlb.com/leaderboard/custom?year=2026&type=batter&min=q&selections=pa,barrel_batted_rate,babip"
     }
   ],
-  "checked": "2026-11-19"
+  "checked": "2026-12-02"
 }

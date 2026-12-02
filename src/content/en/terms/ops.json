@@ -28,7 +28,7 @@
   },
   "deep": [
     "Adding the two straight up causes two problems. First, the denominators don't match. OBP's denominator includes walks and hit batters, while slugging's is at-bats only. You end up adding two rates measured against different totals.",
-    "The bigger problem is weighting. In terms of runs, a point of OBP is worth more than a point of slugging, and many analyses put it at about 1.7 to 1.8 times as much. So OPS slightly underrates on-base specialists and gives a bit of extra credit to power hitters.",
+    "The bigger problem is weighting. In terms of runs, a point of OBP is worth more than a point of slugging, about 1.8 times as much by FanGraphs Library's reckoning. So OPS slightly underrates on-base specialists and gives a bit of extra credit to power hitters.",
     "There's also OPS+, which adjusts for league average and park effects so that 100 is average. Like OPS, bigger is better, and it's the version to use when comparing hitters from different eras or home parks."
   ],
   "myth": {

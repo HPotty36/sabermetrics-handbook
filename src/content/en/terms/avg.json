@@ -15,7 +15,7 @@
   },
   "deep": [
     "Walks and hit-by-pitches come out of at-bats but go into on-base percentage, so a hitter's OBP is usually higher than his average. When the gap between the two is unusually wide, he's drawing walks or getting plunked often.",
-    "Average rises and falls with whether balls in play drop for hits. Over a whole season, well-struck balls get caught and bloop singles fall in, again and again, so one hitter's average can move quite a bit from year to year. Pull out just that swing and you have BABIP.",
+    "Take strikeouts and home runs out of at-bats and everything left is a ball in play. So when the rate at which those balls drop for hits goes up or down, batting average follows almost step for step. That's a big reason one hitter's average can move quite a bit from year to year, and BABIP is the stat that pulls out just that swing.",
     "It still has its uses. It's the starting point for judging how well a hitter makes contact, and a slash line of average, OBP and slugging (.280/.350/.450, say) gives you a quick sketch of what kind of hitter he is. MLB as a whole hit .244 in 2026, nearly identical to the 2025 mark of .245."
   ],
   "myth": {

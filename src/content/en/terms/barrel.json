@@ -26,6 +26,7 @@
   },
   "sources": [
     { "t": "MLB.com Glossary · Barrel", "u": "https://www.mlb.com/glossary/statcast/barrel" },
-    { "t": "Baseball Savant · 2026 league averages", "u": "https://baseballsavant.mlb.com/league?season=2026" }
+    { "t": "Baseball Savant · 2026 league averages", "u": "https://baseballsavant.mlb.com/league?season=2026" },
+    { "t": "Baseball Savant · 2026 custom leaderboard (qualified hitters, barrels and BABIP)", "u": "https://baseballsavant.mlb.com/leaderboard/custom?year=2026&type=batter&min=q&selections=pa,barrel_batted_rate,babip" }
   ]
 }

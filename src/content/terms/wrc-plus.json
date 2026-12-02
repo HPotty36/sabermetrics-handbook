@@ -36,7 +36,7 @@
       },
       {
         "v": 80,
-        "t": "부진"
+        "t": "평균 이하"
       },
       {
         "v": 115,
@@ -73,5 +73,5 @@
       "u": "https://library.fangraphs.com/offense/wrc/"
     }
   ],
-  "checked": "2026-10-29"
+  "checked": "2026-12-02"
 }
