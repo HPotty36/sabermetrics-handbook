@@ -19,12 +19,12 @@ const ty = Y - len * Math.sin((deg * Math.PI) / 180);
 const real = plateAngle().toFixed(1).replace('-', '−');
 const ko = {
   alt: `옆에서 본 포심이 홈플레이트를 ${real}°로 지난다. 0°에 가까울수록 평평하다.`,
-  caption: `옆에서 본 가상의 포심(높이를 3배 키워 그려서 실제 ${real}°보다 가파르게 보인다). 거의 모든 공이 아래로 떨어지며 들어와서 값이 음수다. 포심이라면 −4°보다 평평하면 평평한 편, −5.5°보다 가파르면 가파른 편으로 본다.`,
+  caption: `옆에서 본 가상의 포심(높이를 3배 키워 그려서 실제 ${real}°보다 가파르게 보인다). 거의 모든 공이 아래로 떨어지며 들어와서 값이 음수다. 투구 높이에 따라 각도가 크게 달라져서, FanGraphs 글(2022)은 같은 높이의 포심 평균보다 얼마나 평평한지로 견주고 0.5°쯤을 1표준편차로 본다.`,
   rubber: '투수판', plate: '홈플레이트', vaa: `VAA ${real}°`, level: '수평',
 };
 const en: typeof ko = {
   alt: `A four-seamer from the side crosses the plate at ${real}°. Closer to 0° is flatter.`,
-  caption: `A made-up four-seamer seen from the side (drawn 3× taller, so it looks steeper than the real ${real}°). Almost every pitch is dropping as it arrives, so the value is negative. For a four-seamer, flatter than −4° counts as flat and steeper than −5.5° as steep.`,
+  caption: `A made-up four-seamer seen from the side (drawn 3× taller, so it looks steeper than the real ${real}°). Almost every pitch is dropping as it arrives, so the value is negative. Pitch height changes the angle a lot, so FanGraphs’ 2022 primer compares a pitch with the four-seam average at the same height, where about 0.5° is one standard deviation.`,
   rubber: 'Rubber', plate: 'Plate', vaa: `VAA ${real}°`, level: 'Level',
 };
 const L = lang === 'ko' ? ko : en;

@@ -3,8 +3,8 @@
   "aliases": ["Fielding Bible", "UZR", "runs saved"],
   "summary": "How many more runs a fielder saved than the average player at his position.",
   "easy": [
-    "Every ball in play is measured against how often fielders at that position turn similar balls, hit the same way at the same speed, into outs. Miss one that nearly everyone catches and he loses a lot; catch one that rarely gets caught and he gains a lot. Add that up over a season and convert it to runs, and you have the core of DRS.",
-    "Beyond range, it scores throwing (holding and throwing out runners), double plays, handling bunts, robbing homers at the wall and controlling the running game, and adds the pieces together. +5 means five fewer runs allowed than an average player at that position."
+    "DRS breaks defense into several parts, scores each one and adds them up. The first is range: every ball in play is measured against how often fielders at that position turn similar balls, hit the same way at the same speed, into outs, and the outs made above or below that rate are turned into runs.",
+    "Beyond range, throwing (holding runners and throwing them out), double plays, handling bunts, robbing homers at the wall and controlling the running game each get their own score. A total of +5 means five fewer runs allowed than an average player at that position."
   ],
   "scale": {
     "avg": "Average 0 (by definition)",

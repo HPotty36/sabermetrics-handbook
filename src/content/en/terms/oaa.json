@@ -14,11 +14,11 @@
       { "v": 10, "t": "Elite" },
       { "v": 15, "t": "Top of the league" }
     ],
-    "note": "Rough cutoffs for one season, comparing players at the same position."
+    "note": "Rough cutoffs for one season, set from the distribution of all 273 qualified fielders on the 2026 Savant leaderboard, every position together (bottom 10% −8, median 0, top 10% +10)."
   },
   "deep": [
     "In the outfield, catch probability comes from things like how far the fielder has to run, how long the ball hangs in the air and how close the wall is. Infielders were added in 2020, and for them it uses the distance and time to reach the ball along with the batter-runner's speed.",
-    "Catch a ball with a 25% catch probability and you get +0.75. Miss it and it's −0.25. Miss one at 95% and it's −0.95. OAA is the sum of those over the season.",
+    "Catch a ball that an average fielder gets only 35% of the time and it's +0.65; miss it and it's −0.35. Miss one at 95% and it's −0.95 in one go. OAA is the season's sum of those.",
     "Throwing arm and catcher framing don't figure into OAA. Fielding Run Value is a separate stat that folds those in and puts everything in runs."
   ],
   "myth": {

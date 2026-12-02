@@ -16,8 +16,8 @@
   },
   "deep": [
     "Tom Tango created it. For the inning, score, outs and runners, you find how much each possible outcome of the plate appearance would change win probability, weight those by how likely each outcome is, and divide by the average swing.",
-    "It's more about how players are used than how good they are. Average LI shows which relievers a manager trusts with the biggest moments and when pinch hitters get sent up.",
-    "Win probability tables shift with the run environment, so the same situation's LI changes a little from year to year, but the average of 1 and the cutoffs stay put."
+    "It says more about how a player is used than how good he is. Rank relievers by their average LI when entering the game (gmLI) and you can see whom a manager trusts with close games: well above 1 means he pitches in tight spots, well below 1 means he comes in when the game is already lopsided.",
+    "Beyond a player's average LI over all his plays (pLI), FanGraphs lists separate averages for pinch-hit appearances (phLI), a pitcher's entrance (gmLI), the start of each inning he pitches (inLI) and his exit (exLI)."
   ],
   "sources": [
     { "t": "FanGraphs Library · LI", "u": "https://library.fangraphs.com/misc/li/" },

@@ -1,6 +1,6 @@
 {
   "name": "Strikeout Rate",
-  "aliases": ["strikeout percentage", "K/PA", "K/9", "strikeouts per nine"],
+  "aliases": ["strikeout percentage", "K/PA", "K/9", "strikeouts per nine", "k per 9"],
   "summary": "The share of a player's plate appearances ending in a strikeout. Pitchers want it high, hitters want it low.",
   "easy": [
     "A strikeout is over before the ball is ever put in play. No fielder and no lucky bounce gets involved, just the pitcher and the hitter. Counting raw strikeouts would favor pitchers who throw more innings and hitters who come up more often, so the total gets divided by plate appearances. Fifty strikeouts in 200 plate appearances works out to a 25% K%."

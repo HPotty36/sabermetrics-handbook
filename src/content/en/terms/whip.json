@@ -4,7 +4,7 @@
   "summary": "How many runners a pitcher puts on per inning through walks and hits.",
   "easy": [
     "A 1.00 WHIP means he allowed about one baserunner per inning. Fewer runners means fewer runs, so lower is better.",
-    "It's easy to compute, which is how it caught on in fantasy baseball first. Today it sits next to ERA on just about every stats site."
+    "It ignores whether anyone scored and only counts who got on, so a pitcher who keeps escaping jams without allowing runs has a WHIP that looks worse than his ERA."
   ],
   "scale": {
     "avg": "2026 MLB average 1.30 (2025: 1.29)",
@@ -27,8 +27,8 @@
     ]
   },
   "deep": [
-    "Hit batters, errors and fielder's choices don't count, and a walk and a home run are each just one runner. Daniel Okrent, the writer who invented rotisserie fantasy baseball, came up with it in 1979 and first called it 'innings pitched ratio.'",
-    "Using innings as the denominator makes it rough. On-base percentage against, which divides by batters faced, measures keeping runners off base more precisely, and wOBA against also weighs what kind of times on base they were. It's still fine for a first impression.",
+    "Hit batters put runners on base but don't count, so a pitcher who plunks a lot of hitters looks better than he is. Runners who reach on errors or fielder's choices are left out too, and a walk counts the same as a home run: one runner. According to the MLB glossary, it was introduced in 1979 by Daniel Okrent, the writer who came up with rotisserie fantasy baseball.",
+    "FanGraphs points to OBP against, which divides by batters faced instead of innings, and wOBA against, which weighs each way of reaching base differently, as better measures.",
     "Hits carry some defense and luck. In a year when a pitcher's BABIP swings, his WHIP swings with it."
   ],
   "sources": [

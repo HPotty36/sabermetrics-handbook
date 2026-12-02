@@ -72,6 +72,10 @@
     {
       "t": "Baseball Savant · Statcast Search (2026 포심 IVB, 리그 단위)",
       "u": "https://baseballsavant.mlb.com/statcast_search?hfPT=FF%7C&hfGT=R%7C&hfSea=2026%7C&player_type=pitcher&group_by=league&chk_stats_api_break_z_induced=on"
+    },
+    {
+      "t": "Baseball Savant · 2026 포심 무브먼트 리더보드 (투수 분포)",
+      "u": "https://baseballsavant.mlb.com/leaderboard/pitch-movement?year=2026&pitch_type=FF"
     }
   ],
   "checked": "2026-11-19"

@@ -1,17 +1,18 @@
 ---
 // SIERA: 타석당 삼진, 볼넷, (땅볼 − 뜬공)을 그대로 쓰고, 거기에 제곱항과 곱셈항을 더해 평균자책점을 추정한다. 피홈런은 쓰지 않는다.
-// 가운데 줄이 FanGraphs 판의 항 아홉 개다(Matt Swartz, ‘New SIERA, Part Two’): 셋은 그대로, 여섯(빨강)은 제곱이나 곱이다.
-// 예전 그림은 세 입력이 바로 합쳐져 FIP처럼 따로 더하는 것과 구별되지 않았다.
+// 가운데 줄이 FanGraphs 판의 항 열 개다(Matt Swartz, ‘New SIERA, Part Two’의 계수 표): 넷은 그대로, 여섯(빨강)은 제곱이나 곱이다.
+// 넷째 입력 ‘선발로 던진 이닝의 비율’(계수 0.367)은 FanGraphs 판에만 있다. 해마다 바꾸는 상수는 설명에만 적는다.
+// 예전 그림은 세 입력이 바로 합쳐져 FIP처럼 따로 더하는 것과 구별되지 않았고, 그다음 그림은 선발 이닝 비율을 빠뜨렸다.
 import { n } from '../../../lib/fig.ts';
 import type { Lang } from '../../../lib/i18n.ts';
 import Fig from '../Fig.astro';
 
 const { lang } = Astro.props as { lang: Lang };
 const OUT = [326, 104] as const;
-const IN_Y = [40, 104, 168];
+const IN_Y = [40, 100, 160, 220];
 const MX = 196;
 const FAN = 150; // 입력 이름 밑의 가로선이 끝나는 곳. 여기서부터 갈라져야 선이 이름을 가로지르지 않는다.
-// 항: 쓰는 입력(0 삼진, 1 볼넷, 2 땅볼 − 뜬공)과 제곱·곱인지
+// 항: 쓰는 입력(0 삼진, 1 볼넷, 2 땅볼 − 뜬공, 3 선발 이닝 비율)과 제곱·곱인지
 const TERMS: { uses: number[]; mix: boolean; ko: string; en: string }[] = [
   { uses: [0], mix: false, ko: '삼진', en: 'K' },
   { uses: [1], mix: false, ko: '볼넷', en: 'BB' },
@@ -22,29 +23,30 @@ const TERMS: { uses: number[]; mix: boolean; ko: string; en: string }[] = [
   { uses: [0, 1], mix: true, ko: '삼진×볼넷', en: 'K×BB' },
   { uses: [0, 2], mix: true, ko: '삼진×땅볼', en: 'K×GB' },
   { uses: [1, 2], mix: true, ko: '볼넷×땅볼', en: 'BB×GB' },
+  { uses: [3], mix: false, ko: '선발 비율', en: 'SP share' },
 ];
 const TY = (j: number) => 22 + j * 20;
 const ko = {
-  alt: 'SIERA에 들어가는 셋(타석당 삼진, 볼넷, 땅볼 − 뜬공)이 아홉 항이 된다. 셋은 그대로, 여섯은 제곱이나 서로 곱한 것이다.',
-  caption: 'SIERA에 들어가는 값. 왼쪽 셋을 FIP처럼 따로따로 더하는 데서 그치지 않고, 제곱하고 서로 곱한 여섯 항(빨강)을 더한다. 그래서 삼진이 많은 투수일수록 땅볼의 값이 달라지는 것 같은 맞물림까지 담는다. 가운데 줄은 FanGraphs 판의 항이고, 처음 나온 Baseball Prospectus 판은 항도 값도 다르다. 땅볼은 땅볼 − 뜬공이다. 피홈런은 직접 쓰지 않는다.',
-  k: '삼진 ÷ 타석', bb: '볼넷 ÷ 타석', gb: '(땅볼 − 뜬공) ÷ 타석', hr: '피홈런은 쓰지 않는다',
+  alt: 'FanGraphs 판 SIERA에 들어가는 넷(타석당 삼진, 볼넷, 땅볼 − 뜬공, 선발로 던진 이닝의 비율)이 열 항이 된다. 넷은 그대로, 여섯은 앞의 셋을 제곱하거나 서로 곱한 것이다.',
+  caption: 'SIERA에 들어가는 값. 위의 셋을 FIP처럼 따로따로 더하는 데서 그치지 않고, 제곱하고 서로 곱한 여섯 항(빨강)을 더한다. 그래서 삼진이 많은 투수일수록 땅볼의 값이 달라지는 것 같은 맞물림까지 담는다. 가운데 줄은 FanGraphs 판의 항이다. 이 판은 선발로 던진 이닝의 비율도 한 항으로 넣어 선발과 불펜을 다르게 보고, 상수를 해마다 바꿔 리그 평균자책점에 맞춘다. 처음 나온 Baseball Prospectus 판은 항도 값도 다르다. 땅볼은 땅볼 − 뜬공이다. 피홈런은 직접 쓰지 않는다.',
+  k: '삼진 ÷ 타석', bb: '볼넷 ÷ 타석', gb: '(땅볼 − 뜬공) ÷ 타석', sp: '선발 이닝 ÷ 전체 이닝', hr: '피홈런은 쓰지 않는다',
 };
 const en: typeof ko = {
-  alt: 'The three inputs to SIERA (strikeouts, walks, and ground balls minus fly balls, each per PA) become nine terms: three as they are and six squared or multiplied together.',
-  caption: 'What goes into SIERA. It doesn’t stop at adding the three inputs separately like FIP: it also adds six terms that square them or multiply them together (red), so it can capture things like ground balls being worth more or less depending on how many batters a pitcher strikes out. The middle column is the FanGraphs version; the original Baseball Prospectus version uses different terms and values. GB stands for ground balls minus fly balls. Home runs allowed are not used directly.',
-  k: 'K ÷ PA', bb: 'BB ÷ PA', gb: '(GB − FB) ÷ PA', hr: 'Home runs: not an input',
+  alt: 'The four inputs to FanGraphs’ SIERA (strikeouts, walks, and ground balls minus fly balls, each per PA, plus the share of innings thrown as a starter) become ten terms: four as they are and six that square or multiply the first three.',
+  caption: 'What goes into SIERA. It doesn’t stop at adding the top three inputs separately like FIP: it also adds six terms that square them or multiply them together (red), so it can capture things like ground balls being worth more or less depending on how many batters a pitcher strikes out. The middle column is the FanGraphs version. It also has a term for the share of innings thrown as a starter, so starters and relievers are treated differently, and its constant is reset each year to match the league ERA. The original Baseball Prospectus version uses different terms and values. GB stands for ground balls minus fly balls. Home runs allowed are not used directly.',
+  k: 'K ÷ PA', bb: 'BB ÷ PA', gb: '(GB − FB) ÷ PA', sp: 'Innings as SP ÷ IP', hr: 'Home runs: not an input',
 };
 const L = lang === 'ko' ? ko : en;
-const labelEnd = lang === 'ko' ? MX + 72 : MX + 52;
+const labelEnd = lang === 'ko' ? MX + 72 : MX + 62;
 ---
-<Fig h={204} alt={L.alt} caption={L.caption}>
+<Fig h={250} alt={L.alt} caption={L.caption}>
   {IN_Y.map((y) => <path class="ln ln-1 ln-muted" d={`M30 ${y}H${FAN}`} />)}
   {TERMS.flatMap((t, j) => t.uses.map((i) => <path class="ln ln-1 ln-muted" d={`M${FAN} ${IN_Y[i]}L${MX - 5} ${TY(j)}`} />))}
   {TERMS.map((_, j) => <path class="ln ln-1" d={`M${labelEnd} ${TY(j)}L${OUT[0] - 10} ${OUT[1]}`} />)}
   {IN_Y.map((y, i) => (
     <g>
       <circle class="fi-paper ln ln-2" cx="24" cy={y} r="6" />
-      <text x="34" y={y - 10} class="tx-ink tx-s">{[L.k, L.bb, L.gb][i]}</text>
+      <text x="34" y={y - 10} class="tx-ink tx-s">{[L.k, L.bb, L.gb, L.sp][i]}</text>
     </g>
   ))}
   {TERMS.map((t, j) => (
@@ -56,5 +58,5 @@ const labelEnd = lang === 'ko' ? MX + 72 : MX + 52;
   {/* 빨강은 SIERA를 FIP와 가르는 것(제곱항·곱셈항) 하나에만 쓴다. 결과는 잉크다. */}
   <circle class="fi-ink" cx={OUT[0]} cy={OUT[1]} r="9" />
   <text x={OUT[0]} y={OUT[1] - 18} text-anchor="middle" class="tx-ink tx-b">SIERA</text>
-  <text x="24" y="200" class="tx-s">{L.hr}</text>
+  <text x="24" y="246" class="tx-s">{L.hr}</text>
 </Fig>

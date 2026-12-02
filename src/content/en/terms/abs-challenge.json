@@ -18,7 +18,7 @@
   "deep": [
     "The ABS zone is 17 inches wide, the same as home plate, and its height is set from each player's measured height without cleats: the top at 53.5% and the bottom at 27%. The call is based on where the ball is as it crosses the middle of the plate, not the front. No challenges are allowed while a position player is pitching.",
     "Baseball Savant launched an ABS dashboard and leaderboard in February 2026. Beyond success rate, they show challenge rate (how many challengeable calls a player actually challenged) and how many overturnable calls he cashed in. A catcher who wins most of his challenges but rarely challenges ends up with little challenge value.",
-    "Savant estimates that about half of all pitches are challenge opportunities (a called pitch against you with a challenge left), and about 5% are worth a real look. Because run values differ by situation, the bigger the moment, the less certainty a challenge needs: when the call is worth 0.3 runs, a 40% chance of an overturn is enough to break even."
+    "Savant counts about half of all pitches as challenge opportunities (a called pitch against you with a challenge left) and about 5% as worth a real look. How sure you need to be depends on the run value of flipping the call. Savant's break-even point is 0.2 ÷ (0.2 + run value), so by that formula a call worth 0.1 runs needs a 67% chance of an overturn, and one worth 0.8 runs only 20%."
   ],
   "myth": {
     "claim": "ABS means a robot calls every pitch.",

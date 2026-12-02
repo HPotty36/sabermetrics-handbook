@@ -9,10 +9,10 @@
   "scale": {
     "avg": "Average 100",
     "marks": [
-      { "v": 90, "t": "−1 standard deviation" },
-      { "v": 110, "t": "+1 standard deviation" }
+      { "v": 95, "t": "Starters −1 SD" },
+      { "v": 105, "t": "Starters +1 SD" }
     ],
-    "note": "Same scale as Stuff+ and Location+. Within a pitch type, 10 points is one standard deviation."
+    "note": "Bands use the pitcher-level standard deviations in FanGraphs' 2023 primer: 4.94 for starters and a wider 6.61 for relievers. For a single pitch, 10 points is one standard deviation."
   },
   "deep": [
     "Its value is prediction. FanGraphs' primer says that before the season it predicted relievers' ERA better than any projection system, and that during the season it overtakes preseason projections after about 250 pitches for relievers and about 400 for starters.",
