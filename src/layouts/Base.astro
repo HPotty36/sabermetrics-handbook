@@ -147,6 +147,8 @@ const backHref = view === 'term' || view === 'benchmarks' ? p.termsHref : view =
 )}
 </head>
 <body data-view={view} data-term={view === 'term' ? termId : undefined}>
+{/* 본문으로 건너뛰기: 키보드로 처음 Tab을 누르면 맨 위 왼쪽에 보인다(넓은 화면은 찾기·메뉴·설정을 건너뛴다). scripts/back.ts가 기록을 남기지 않고 초점을 옮긴다. */}
+<a class="skip" href="#main" data-skip>{s.skip}</a>
 <div class="page">
   <aside class="rail" aria-label={s.railLabel}>
     <div class="finder" role="search">
@@ -225,7 +227,7 @@ const backHref = view === 'term' || view === 'benchmarks' ? p.termsHref : view =
         <span>{m.label}</span>
       </a>
     ))}</nav>
-    <button type="button" class="tab-search glass" data-open-search aria-label={s.searchLabel} aria-controls="results"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 15.5l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <button type="button" class="tab-search glass" data-open-search aria-label={s.searchLabel} aria-controls="results" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 15.5l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
   </div>
 </div>
 

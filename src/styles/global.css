@@ -56,6 +56,10 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px;text-dec
 button{font:inherit;color:inherit}
 h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* 본문으로 건너뛰기: 초점이 왔을 때만 맨 위 왼쪽에 보인다. 초점을 받은 본문에는 테두리를 긋지 않는다(scripts/back.ts) */
+.skip{position:fixed;z-index:40;top:calc(env(safe-area-inset-top,0px) + 8px);left:max(16px,env(safe-area-inset-left,0px));padding:8px 12px;background:var(--paper);color:var(--ink);font:600 15px/1.5 var(--font-sans);text-decoration:none}
+.skip:not(:focus){width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:is(.main,.results)[tabindex="-1"]:focus{outline:none}
 
 /* 쪽 배치. 폰은 한 단, 넓은 화면은 왼쪽 단(.rail) + 본문 */
 .page{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
@@ -77,7 +81,8 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 .finder-field svg{position:absolute;left:0;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
 .finder input{-webkit-appearance:none;appearance:none;width:100%;min-width:0;padding:5px 0 6px 25px;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:16px/1.5 var(--font-sans)}
 .finder input::placeholder{color:var(--muted)}
-.finder input:focus{outline:none;box-shadow:0 1px 0 var(--ink)}
+.finder input:focus{outline:none;box-shadow:0 2px 0 var(--ink)}
+.finder-field:focus-within svg{color:var(--ink)}
 .finder input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:14px;height:14px;background:var(--muted);cursor:pointer;
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 3.5l9 9M12.5 3.5l-9 9' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 3.5l9 9M12.5 3.5l-9 9' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -158,6 +163,18 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 :is(.rail-nav a,.toggles button,.theme-choices button,.stop-name,.toc-abbr,.hit-name,.next-name b,.see-also a,.door-more-label)::after{background:var(--seam);-webkit-mask:var(--stitch) 0 50%/6px 12px round no-repeat;mask:var(--stitch) 0 50%/6px 12px round no-repeat}
 :is(.rail-nav a[aria-current],.toggles button[aria-pressed="true"],.theme-choices button[aria-pressed="true"])::before,
 :is(.rail-nav a[aria-current],.toggles button[aria-pressed="true"],.theme-choices button[aria-pressed="true"])::after{display:block}
+/* 용어 목록의 레벨·분야 고르기는 실밥 밑줄을 단추가 아니라 글자(.tg)에 긋는다. 폰에서 단추를 44px로 키워도 밑줄은 글자 폭이다 */
+.filters .toggles button::before,.filters .toggles button::after{content:none}
+.tg{position:relative;display:inline-block}
+.tg::before,.tg::after{content:"";display:none;position:absolute;left:0;right:0;top:50%;height:12px;margin-top:calc(.5em + 1px);pointer-events:none}
+.tg::before{background:linear-gradient(var(--groove),var(--groove)) 0 50%/100% 1px no-repeat}
+.tg::after{background:var(--seam);-webkit-mask:var(--stitch) 0 50%/6px 12px round no-repeat;mask:var(--stitch) 0 50%/6px 12px round no-repeat}
+[aria-pressed="true"]>.tg::before,[aria-pressed="true"]>.tg::after{display:block}
+@media (hover:hover){
+  [aria-pressed="false"]:hover>.tg::before,[aria-pressed="false"]:hover>.tg::after,button:active>.tg::before,button:active>.tg::after{display:block}
+  [aria-pressed="false"]:hover>.tg::after{background:var(--thread)}
+  button:active>.tg::after{background:var(--seam)}
+}
 @media (hover:hover){
   :is(.rail-nav a:not([aria-current]):hover,.toggles button[aria-pressed="false"]:hover,.theme-choices button[aria-pressed="false"]:hover,a.stop-link:hover .stop-name,.toc-row:hover .toc-abbr,.hit:hover .hit-name,.next-row:hover b,.see-also a:hover,.door-more:hover .door-more-label)::before,
   :is(.rail-nav a:not([aria-current]):hover,.toggles button[aria-pressed="false"]:hover,.theme-choices button[aria-pressed="false"]:hover,a.stop-link:hover .stop-name,.toc-row:hover .toc-abbr,.hit:hover .hit-name,.next-row:hover b,.see-also a:hover,.door-more:hover .door-more-label)::after{display:block}
@@ -182,7 +199,9 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
   body[data-search-open] .finder input{padding:0;border:0;box-shadow:none;font-size:17px}
   body[data-search-open] .finder input::-webkit-search-cancel-button{display:none}
   body[data-search-open] .finder-close{display:grid}
-  body[data-search-open] .results{position:fixed;z-index:25;top:0;left:0;right:0;bottom:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--paper);padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) calc(var(--dock-h) + var(--dock-bottom) + var(--kb,0px) + 24px) max(16px,env(safe-area-inset-left,0px))}
+  body[data-search-open] .results{position:fixed;z-index:25;top:0;left:0;right:0;bottom:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--paper);padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) calc(var(--dock-h) + var(--dock-bottom) + var(--kb,0px) + 24px) max(16px,env(safe-area-inset-left,0px));
+    /* 찾기 화면은 따로 스크롤되므로 html의 scroll-padding이 닿지 않는다. 키보드로 옮긴 초점이 입력란 알약 뒤에 숨지 않게 여기에도 둔다. */
+    scroll-padding:calc(env(safe-area-inset-top,0px) + 8px) 0 calc(var(--dock-h) + var(--dock-bottom) + var(--kb,0px) + 16px)}
   body[data-search-open] .dock{display:none}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body[data-search-open] .finder-field{background:var(--paper)}}
@@ -216,11 +235,12 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 .dock-next-sub{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dock-next-arrow{flex:none;margin-left:auto;font-size:18px;color:var(--ink)}
 
-/* 실밥: 가죽 이음매(가는 선) 양쪽을 빨간 실이 살짝 휜 V자로 촘촘히 꿰맨다. 페이지 제목 아래에 한 번만 */
+/* 실밥: 가죽 이음매(가는 선) 양쪽을 빨간 실이 살짝 휜 V자로 촘촘히 꿰맨다. 페이지 제목 아래에 한 번만.
+   끝의 땀이 잘리지 않게 폭에 맞춰 칸 수를 맞춘다(round). 예전 repeat-x는 375·390px 폰 등에서 마지막 땀이 반쯤 잘렸다. */
 .seam{position:relative;height:16px;background:linear-gradient(var(--groove),var(--groove)) 0 50%/100% 1px no-repeat}
 .seam::before{content:"";position:absolute;inset:0;background:var(--seam);
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='16' viewBox='0 0 8 16'%3E%3Cpath d='M0.6 1.6Q4.4 3 6.8 6.6M0.6 14.4Q4.4 13 6.8 9.4' stroke='%23000' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") repeat-x 0 50%/8px 16px;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='16' viewBox='0 0 8 16'%3E%3Cpath d='M0.6 1.6Q4.4 3 6.8 6.6M0.6 14.4Q4.4 13 6.8 9.4' stroke='%23000' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") repeat-x 0 50%/8px 16px}
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='16' viewBox='0 0 8 16'%3E%3Cpath d='M0.6 1.6Q4.4 3 6.8 6.6M0.6 14.4Q4.4 13 6.8 9.4' stroke='%23000' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") round no-repeat 0 50%/8px 16px;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='16' viewBox='0 0 8 16'%3E%3Cpath d='M0.6 1.6Q4.4 3 6.8 6.6M0.6 14.4Q4.4 13 6.8 9.4' stroke='%23000' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") round no-repeat 0 50%/8px 16px}
 
 /* 사다리 선: 굵은 잉크 선 위의 역. 지금 용어는 빨간 점, 준비 중은 점선 고리 */
 .line{position:relative;list-style:none;margin:0;padding:0}
@@ -242,7 +262,8 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 .line-v .stop-link{position:relative;display:flex;align-items:center;gap:14px;min-height:44px}
 .line-v .stop.is-run>.stop-link::before{left:7px;top:22px;width:3px;height:100%}
 .line-v .stop-name{font:var(--row-name);white-space:nowrap}
-.line-v .stop-sub{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 풀이가 길면(RE24의 영어 이름) 자르지 않고 줄을 바꾼다 */
+.line-v .stop-sub{min-width:0}
 /* 가로 선: 칸을 똑같이 나눠 점 아래에 이름 */
 .line-h{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
 .line-h::before{content:"";position:absolute;top:7px;left:calc(50% / var(--n));right:calc(50% / var(--n));height:3px;background:var(--ink)}
@@ -250,6 +271,8 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 .line-h .stop-link{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:52px;text-align:center}
 .line-h .stop.is-run>.stop-link::before{top:7px;left:50%;width:100%;height:3px}
 .line-h .stop-name{font-size:14.5px;line-height:1.35}
+/* 320px 폰: 용어 페이지 맨 위 띠에서 이웃한 이름(Launch Angle, HardHit%)이 붙어 한 낱말처럼 읽히지 않게 줄인다 */
+@media (max-width:340px){.line-h .stop-name{font-size:13px}}
 .line-h .stop-sub{display:none}
 .ladder-grid .line-h{grid-template-columns:repeat(var(--n),20%)}
 .ladder-grid .line-h::before{left:10%;right:auto;width:calc((var(--n) - 1) * 20%)}
@@ -279,7 +302,7 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 .bench-note{margin:0 0 4px;max-width:36em;font:13.5px/1.7 var(--font-sans);color:var(--muted)}
 .bench{list-style:none;margin:0;padding:0}
 .bench>li{padding:6px 0 16px;break-inside:avoid}
-.bench-avg{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 4px;font:13px/1.5 var(--font-sans);color:var(--muted)}
+.bench-avg{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0 0 4px;font:13px/1.5 var(--font-sans);color:var(--muted)}
 .bench-avg span{display:inline-flex;align-items:baseline;gap:6px}
 .bench-avg b{font:700 19px/1.2 var(--font-display);color:var(--ink);font-variant-numeric:tabular-nums}
 .bench-marks{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0;font:14px/1.6 var(--font-sans)}
@@ -311,11 +334,12 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 .ladder-name a{color:inherit;text-decoration:none}
 .ladder-name a::after{content:"›" / "";margin-left:7px;font-weight:400;color:var(--muted)}
 @media (hover:hover){.ladder-name a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}}
-/* 주제 하나의 페이지: 소개 한 문단, 그 아래 용어마다 뜻·평균·식을 같은 모양으로 놓아 견준다 */
-body[data-view="ladder"] :is(.page-head,.main>.line){max-width:640px}
-.topic-intro{margin:20px 0 8px;max-width:36em;font-size:17.5px;line-height:1.7}
+/* 주제 하나의 페이지: 소개 한 문단, 그 아래 용어마다 뜻·평균·식을 같은 모양으로 놓아 견준다.
+   실밥, 선, 소개, 용어 줄의 오른쪽 끝을 640px 한 곳에 맞춘다(예전에는 소개와 줄이 36em이라 글자 크기에 따라 셋이 달랐다) */
+body[data-view="ladder"] :is(.page-head,.main>.line,.topic-intro,.compare>li){max-width:640px}
+.topic-intro{margin:20px 0 8px;font-size:17.5px;line-height:1.7}
 .compare{list-style:none;margin:0;padding:0;counter-reset:step}
-.compare>li{padding:18px 0 20px;border-top:1px solid var(--line);max-width:36em}
+.compare>li{padding:18px 0 20px;border-top:1px solid var(--line)}
 .compare>li:first-child{border-top:0}
 .compare .toc-row{padding:0 0 4px}
 .compare-sum{margin:0;font-size:16px;line-height:1.65}
@@ -323,8 +347,11 @@ body[data-view="ladder"] :is(.page-head,.main>.line){max-width:640px}
 .compare .bench-avg{margin:8px 0 0}
 
 /* 용어 전체 목록: 레벨·분야 고르기와 레벨별 묶음 */
-.filters{display:grid;gap:12px;margin-bottom:26px}
+.filters{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:12px;row-gap:12px;margin-bottom:26px}
 .toggles{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;font:14px/1.8 var(--font-sans)}
+/* 레벨·분야: 이름은 왼쪽 칸, 고르기는 오른쪽 칸에 두어 줄이 넘어가도(분야의 ‘Tracking’) 고르기끼리 맞춘다. 두 줄의 고르기도 같은 자리에서 시작한다 */
+.filters .toggles{grid-column:1 / -1;display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-columns:subgrid;column-gap:12px;align-items:baseline}
+.toggles-opts{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
 .toggles-label{margin-right:2px;color:var(--muted)}
 .toggles button{border:0;background:none;padding:0;color:var(--muted);cursor:pointer}
 @media (hover:hover){.toggles button:hover{color:var(--ink)}}
@@ -340,7 +367,7 @@ body[data-view="ladder"] :is(.page-head,.main>.line){max-width:640px}
 }
 .toc-row{display:flex;align-items:baseline;gap:10px;min-width:0;padding:9px 0;text-decoration:none}
 .toc-abbr{font:var(--row-name);white-space:nowrap}
-.toc-ko{min-width:0;font:var(--row-sub);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toc-ko{min-width:0;font:var(--row-sub);color:var(--muted)}
 
 /* 용어 페이지: 본문 단과 여백 단 */
 .leaf{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
@@ -476,10 +503,16 @@ body[data-view="ladder"] :is(.page-head,.main>.line){max-width:640px}
 
 /* 손가락으로 누르는 화면에서는 누르는 곳을 44px 안팎으로 키운다 */
 @media (pointer:coarse){
-  .filters{gap:0}
+  .filters{row-gap:0}
   .toggles button{min-height:44px}
-  .see-also li{padding:5px 0}
-  .see-also a{display:inline-block;padding:5px 0}
+  /* 레벨·분야 고르기는 사이의 틈(12px)을 반씩 나눠 누르는 곳으로 쓰고(글자 자리는 그대로), 짧은 것(All, 전체)도 44px로 키운다.
+     글자는 왼쪽에 두고 남는 폭은 오른쪽으로 둔다. 실밥 밑줄은 글자(.tg)에 있어서 글자 폭 그대로다 */
+  .filters .toggles button{min-width:44px;padding:0 6px;margin:0 -6px;text-align:left}
+  .see-also li{padding:0}
+  .see-also a{display:inline-block;padding:10px 0}
+  @supports (margin-top:1lh){.see-also a::before,.see-also a::after{margin-top:calc((1em - 1lh) / 2 + 1px - 10px)}}
+  .sources li{padding:10px 0}
+  .sources a{padding:14px 0}
   .toc-row{padding:11px 0}
   .compare .toc-row{padding:8px 0 10px}
   .home-more a{display:inline-block;padding:13px 0}

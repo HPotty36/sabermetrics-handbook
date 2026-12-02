@@ -21,7 +21,7 @@ const en: typeof ko = {
 };
 const L = lang === 'ko' ? ko : en;
 ---
-<Fig h={236} alt={L.alt} caption={L.caption}>
+<Fig h={236} top={25} alt={L.alt} caption={L.caption}>
   <InningLine inningLabel={L.inning} marks={(i) => [...Array(i.er).fill('red'), ...Array(i.ur).fill('dot')]} />
   {/* 6이닝 기준선 */}
   <path class="ln ln-1 ln-muted ln-dash" d="M240 60V128" />

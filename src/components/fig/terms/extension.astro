@@ -25,7 +25,7 @@ const en: typeof ko = {
 };
 const L = lang === 'ko' ? ko : en;
 ---
-<Fig h={176} alt={L.alt} caption={L.caption}>
+<Fig h={176} top={22} alt={L.alt} caption={L.caption}>
   <PitchSide rubber={L.rubber} plate={L.plate} />
   <path class="ln ln-1 ln-muted" d={pitchPath()} />
   <path class="ln ln-1 ln-muted ln-dash" d={`M${n(rx)} ${n(ry + 7)}V${n(dimY)}`} />

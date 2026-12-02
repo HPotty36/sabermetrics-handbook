@@ -44,6 +44,20 @@ document.querySelectorAll('[data-lang-switch]').forEach((a) =>
   }),
 );
 
+// 본문으로 건너뛰기(Base.astro): 주소에 #main을 붙여 기록 칸을 하나 더 만들지 않고 본문으로 초점만 옮긴다
+// (그 칸이 생기면 위의 history.back()이 같은 페이지로 돌아갔다). 넓은 화면에서 검색 결과가 본문 자리에 나와 있으면 결과로 간다.
+document.querySelector<HTMLAnchorElement>('[data-skip]')?.addEventListener('click', (e) => {
+  if (!isPlainClick(e)) return;
+  const main = document.getElementById('main');
+  const results = document.getElementById('results');
+  const target = main?.offsetParent || !results || results.hidden ? main : results;
+  if (!target) return;
+  e.preventDefault();
+  target.tabIndex = -1;
+  target.focus();
+  target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+});
+
 const canGoBackInSite = () => cameFromSite() && !arrivedByUp() && history.length > 1;
 
 back?.addEventListener('click', (e) => {

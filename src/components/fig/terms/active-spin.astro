@@ -30,7 +30,7 @@ const en: typeof ko = {
 };
 const L = lang === 'ko' ? ko : en;
 ---
-<Fig h={232} alt={L.alt} caption={L.caption}>
+<Fig h={232} top={24} alt={L.alt} caption={L.caption}>
   <path class="ln ln-muted" d={fly.line} /><path class="fi-muted" d={fly.head} />
   <text x="22" y="56" class="tx-s">{L.fly}</text>
   <path class="ln ln-1 ln-muted ln-dot" d={`M${n(ax)} ${n(ay)}V${C[1]}M${n(ax)} ${n(ay)}H${C[0]}`} />
