@@ -279,6 +279,8 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 .ladder-grid .line-h .stop-name{font-size:14px;word-break:keep-all;padding:0 6px}
 /* 좁은 폰: 다섯 칸짜리 주제에서 긴 이름(HardHit%, Attack Direction)이 옆 이름과 겹치지 않게 줄이고, 한 낱말이 칸보다 길면 꺾는다 */
 @media (max-width:420px){.ladder-grid .line-h .stop-name{font-size:12.5px;padding:0 2px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}}
+/* 320px 안팎의 폰에서 다섯 칸짜리 선의 긴 이름(Location+ · Pitching+, 스윙 틸트 · 스퀘어드업%)이 2px 남짓으로 붙어 보였다. */
+@media (max-width:340px){.ladder-grid .line-h .stop-name{font-size:12px}}
 
 /* 주제 페이지 맨 아래: 읽은 기록 지우기 */
 .read-clear{margin:36px 0 0;font:600 15px/1.5 var(--font-sans);color:var(--muted)}
