@@ -9,6 +9,8 @@
 //   iPad에서는 하지 않는다. 스테이지 매니저를 켜면 왼쪽 가장자리 밀기가 최근 앱을 꺼내는 시스템 제스처라 둘이 번갈아 걸렸다.
 //   웹 페이지는 시스템에 이 가장자리를 달라고 할 수 없고(앱은 preferredScreenEdgesDeferringSystemGestures로 한다),
 //   스테이지 매니저를 켰는지도 알 수 없다. 그래서 iPad의 가장자리는 시스템에 두고, 뒤로는 단추가 맡는다.
+import { isPlainClick } from '../lib/click.ts';
+
 const back = document.querySelector<HTMLAnchorElement>('[data-back]');
 
 function cameFromSite(): boolean {
@@ -35,13 +37,18 @@ const markUp = () => {
     sessionStorage.setItem(UP_KEY, '1');
   } catch {}
 };
-document.querySelectorAll('[data-lang-switch]').forEach((a) => a.addEventListener('click', markUp));
+// 새 탭으로 연 언어 링크(Ctrl·⌘ 클릭)는 표시하지 않는다. 표시가 이 탭에 남아 이 탭의 다음 페이지가 ‘위로 온 페이지’가 됐다.
+document.querySelectorAll('[data-lang-switch]').forEach((a) =>
+  a.addEventListener('click', (e) => {
+    if (isPlainClick(e as MouseEvent)) markUp();
+  }),
+);
 
 const canGoBackInSite = () => cameFromSite() && !arrivedByUp() && history.length > 1;
 
 back?.addEventListener('click', (e) => {
   // 새 탭·새 창으로 여는 클릭은 브라우저에 맡긴다.
-  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (!isPlainClick(e)) return;
   if (canGoBackInSite()) {
     e.preventDefault();
     history.back();

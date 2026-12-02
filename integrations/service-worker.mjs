@@ -37,7 +37,8 @@ export function splitPrecache(urls, base) {
 /**
  * 사이트의 글자를 그리는 데 필요한 글꼴 파일. 글꼴은 unicode-range로 잘게 나뉘어 있어(Pretendard 92조각) 브라우저는 그 페이지에
  * 나오는 글자의 조각만 받는다. 그래서 온라인에서 열어 본 페이지의 조각만 저장되고, 오프라인에서 처음 여는 페이지에는
- * ‘’나 ° 같은 글자가 다른 글꼴로 나왔다. 빌드한 HTML의 글자와 CSS의 content 글자(주제 이름 뒤의 › 등)와 겹치는 조각을 모두 고른다.
+ * ‘’나 ° 같은 글자가 다른 글꼴로 나왔다. 빌드한 HTML의 글자와 CSS의 content 글자(주제 이름 뒤의 › 등), 그리고 글에는 없어도
+ * CSS가 그리는 글자(text-overflow: ellipsis의 …, hyphens: auto의 하이픈)와 겹치는 조각을 모두 고른다.
  * @param {{ path: string, text: string }[]} cssFiles 빌드한 CSS(dist 기준 경로와 내용). 상대 주소의 글꼴은 그 CSS 파일 자리에서 푼다.
  * @param {string} html 빌드한 HTML을 모두 이은 것
  * @param {string} base
@@ -49,6 +50,8 @@ export function fontUrls(cssFiles, html, base) {
   };
   add(html.replace(/&#x([0-9a-f]+);|&#(\d+);/gi, (_, h, d) => String.fromCodePoint(h ? parseInt(h, 16) : Number(d))));
   for (const { text } of cssFiles) {
+    if (/text-overflow:\s*ellipsis/.test(text)) used.add(0x2026);
+    if (/hyphens:\s*auto/.test(text)) [0x2010, 0x2d].forEach((c) => used.add(c));
     for (const [, , body] of text.matchAll(/content:\s*(["'])((?:\\.|(?!\1).)*)\1/g)) {
       add(body.replace(/\\([0-9a-f]{1,6})\s?|\\(.)/gi, (_, h, c) => (h ? String.fromCodePoint(parseInt(h, 16)) : c)));
     }
@@ -107,8 +110,13 @@ export default function serviceWorker() {
         const fonts = fontUrls(await read('.css'), (await read('.html')).map((f) => f.text).join('\n'), base);
 
         const template = await readFile(new URL('./sw-template.js', import.meta.url), 'utf8');
+        // 글꼴 저장분의 이름. 글꼴 파일(이름에 내용 해시가 있다) 목록이 바뀔 때만 바뀐다.
+        const fontsVersion = createHash('sha256')
+          .update(files.filter((f) => f.endsWith('.woff2')).join('\n'))
+          .digest('hex')
+          .slice(0, 12);
         const header =
-          `const VERSION = ${JSON.stringify(version)};\nconst BASE = ${JSON.stringify(base)};\n` +
+          `const VERSION = ${JSON.stringify(version)};\nconst FONTS_VERSION = ${JSON.stringify(fontsVersion)};\nconst BASE = ${JSON.stringify(base)};\n` +
           `const CORE_URLS = ${JSON.stringify(core)};\nconst PAGE_URLS = ${JSON.stringify(pages)};\nconst FONT_URLS = ${JSON.stringify(fonts)};\n\n`;
         await writeFile(join(root, 'sw.js'), header + template);
         logger.info(`sw.js ${version}: 설치 때 ${core.length}개, 그 뒤 페이지 ${pages.length}개와 글꼴 조각 ${fonts.length}개를 저장한다`);

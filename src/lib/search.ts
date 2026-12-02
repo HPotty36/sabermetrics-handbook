@@ -9,7 +9,10 @@ export const ALL_CATS = '전체';
  */
 export function norm(s: string): string {
   const t = s.toLowerCase().trim();
-  return t.replace(/[\s\-·.,()/|]/g, '') + (/[^\s-]-$/.test(t) ? '-' : '');
+  const core = t.replace(/[\s\-·.,()/|]/g, '');
+  // 구두점만 있고 글자가 없으면(‘.-’, ‘(-’) 빈 문자열이다. 예전에는 ‘-’가 남아서 norm을 두 번 하면 결과가 달랐고,
+  // ‘-’는 모든 용어, ‘(-’는 ERA+와 xFIP만 찾았다.
+  return core && /[^\s-]-$/.test(t) ? `${core}-` : core;
 }
 
 export interface SearchEntry {
@@ -44,6 +47,17 @@ interface Searchable {
   cats: string[];
   /** 지금 화면 언어의 한 줄 정의 */
   summary: string;
+}
+
+/**
+ * 용어 하나의 검색 이름. 두 언어의 이름과 별칭을 모두 넣는다(어느 쪽 화면에서든 ‘ERA’, ‘평균자책점’, ‘earned run’으로 찾는다).
+ * 빌드(handbook.ts)와 겹침 검사(validate.ts의 validateSearchNames)가 같이 쓴다.
+ */
+export function termSearchNames(
+  t: { abbr: string; chip: string; ko: string; aliases?: string[] },
+  en: { name: string; aliases?: string[] },
+): { names: string[]; aliases: string[] } {
+  return { names: [t.abbr, t.chip, t.ko, en.name], aliases: [...(t.aliases ?? []), ...(en.aliases ?? [])] };
 }
 
 const join = (xs: string[]) => [...new Set(xs.map(norm).filter(Boolean))].join('|');

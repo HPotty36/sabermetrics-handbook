@@ -1,11 +1,16 @@
-// 서비스 워커 본체. 빌드 때 integrations/service-worker.mjs가 맨 앞에 VERSION, BASE, CORE_URLS, PAGE_URLS, FONT_URLS를 붙여 dist/sw.js로 내보낸다.
-/* global VERSION, BASE, CORE_URLS, PAGE_URLS, FONT_URLS */
+// 서비스 워커 본체. 빌드 때 integrations/service-worker.mjs가 맨 앞에 VERSION, FONTS_VERSION, BASE, CORE_URLS, PAGE_URLS, FONT_URLS를 붙여
+// dist/sw.js로 내보낸다.
+/* global VERSION, FONTS_VERSION, BASE, CORE_URLS, PAGE_URLS, FONT_URLS */
 
 const PRECACHE = `sh-precache-${VERSION}`;
-// 글꼴 조각(woff2)은 파일 이름에 해시가 있어 버전이 바뀌어도 그대로 쓴다. 쓰인 조각은 처음 받을 때 저장하고,
+// 글꼴 조각(woff2)은 파일 이름에 해시가 있어 사이트 버전이 바뀌어도 그대로 쓴다. 쓰인 조각은 처음 받을 때 저장하고,
 // 사이트 글자에 필요한 나머지 조각(FONT_URLS)은 페이지를 다 받은 뒤 하나씩 저장한다(오프라인에서 처음 여는 페이지도 같은 글꼴로).
-const FONTS = 'sh-fonts';
+// 저장분의 이름은 글꼴 파일 목록이 바뀔 때만 바뀐다(FONTS_VERSION). 바뀌면 예전 저장분은 새 조각을 다 받은 뒤 지운다.
+// 예전에는 이름이 하나(sh-fonts)라 글꼴 패키지를 올릴 때마다 옛 조각이 지워지지 않고 쌓였다.
+const FONTS = `sh-fonts-${FONTS_VERSION}`;
 const NETWORK_TIMEOUT_MS = 3000;
+// 이름에 내용 해시가 있는 파일(CSS, JS, 글꼴). 어느 버전의 저장분에 있든 내용이 같다.
+const HASHED_PREFIX = `${BASE}_astro/`;
 
 // 설치 때는 CSS·JS·아이콘·manifest와 두 홈만 받는다. 나머지 페이지는 warmPages가 그 뒤에 받는다.
 self.addEventListener('install', (event) => {
@@ -38,7 +43,8 @@ async function cacheFonts(urls) {
     const url = new URL(u, self.location.href);
     if (url.origin !== self.location.origin || !url.pathname.endsWith('.woff2')) continue;
     if (await cache.match(url.href, { ignoreVary: true })) continue;
-    const response = await fetch(url.href).catch(() => null);
+    // 예전 글꼴 저장분에 같은 파일이 있으면 받지 않고 옮겨 담는다.
+    const response = (await caches.match(url.href, { ignoreVary: true })) ?? (await fetch(url.href).catch(() => null));
     if (!response) return false;
     if (response.ok) await cache.put(url.href, response);
   }
@@ -54,10 +60,11 @@ async function warmPages() {
     if (response.ok) await cache.put(url, response);
   }
   if (!(await cacheFonts(FONT_URLS))) return;
-  // 새 버전의 페이지를 다 받았으니 예전 버전의 저장분을 지운다.
+  // 새 버전의 페이지와 글꼴을 다 받았으니 예전 버전의 저장분을 지운다.
   // 그 전에 지우면 배포 직후 오프라인이 됐을 때 저장해 둔 페이지가 한동안 사라진다.
   const keys = await caches.keys();
-  await Promise.all(keys.filter((k) => k.startsWith('sh-precache-') && k !== PRECACHE).map((k) => caches.delete(k)));
+  const old = (k) => (k.startsWith('sh-precache-') && k !== PRECACHE) || (k.startsWith('sh-fonts') && k !== FONTS);
+  await Promise.all(keys.filter(old).map((k) => caches.delete(k)));
 }
 
 // 예전 버전의 저장분은 여기서 지우지 않고 warmPages가 끝난 뒤에 지운다.
@@ -86,8 +93,12 @@ self.addEventListener('fetch', (event) => {
 // 페이지: 온라인이면 새 내용을 받고(받은 것은 저장), 오프라인이거나 느리면 저장해 둔 것을 보여 준다.
 async function fromNetworkFirst(request) {
   const cache = await caches.open(PRECACHE);
+  // 쿼리를 뺀 주소로 저장한다(정적 사이트라 /?lang=ko와 /는 같은 페이지다). 찾을 때도 쿼리를 보지 않는다.
+  // 예전에는 쿼리까지 넣어 저장해서 공유 링크의 ?utm=… 같은 주소마다 저장분이 하나씩 늘었다.
+  const key = new URL(request.url);
+  key.search = '';
   const network = fetch(request).then((response) => {
-    if (response.ok) cache.put(request, response.clone());
+    if (response.ok) cache.put(key.href, response.clone());
     return response;
   });
   network.catch(() => {}); // 캐시로 먼저 응답한 뒤 실패해도 오류로 남기지 않는다.
@@ -115,13 +126,28 @@ async function fromNetworkFirst(request) {
   }
 }
 
-// 해시가 붙은 정적 파일: 저장된 것이 있으면 바로 쓰고, 없으면 받아서(runtimeCache가 있으면) 저장한다.
-// 모듈 스크립트는 Origin 헤더를 붙여 요청하므로, 서버가 Vary: Origin을 보내면 미리 저장한 것과 짝이 안 맞는다.
-// 파일 이름에 내용 해시가 있어 바뀌지 않으니 Vary는 보지 않는다.
+// 정적 파일: 저장된 것이 있으면 바로 쓰고, 없으면 받아서(runtimeCache가 있으면) 저장한다.
+// - 이 버전의 저장분을 먼저 찾는다. caches.match는 저장분을 만든 순서(예전 버전 먼저)로 찾아서, 이름이 그대로인 파일
+//   (manifest, 아이콘, favicon, 설치 창의 화면 사진)은 새 워커가 자리를 잡은 뒤에도 예전 버전의 저장분을 다 지울 때까지 옛것이 나왔다.
+// - 이름에 해시가 있는 파일은 어느 버전의 저장분에 있든 같으므로 이어서 다른 저장분도 찾는다(예전 버전의 페이지가 쓰는 CSS·JS).
+// - 이름이 그대로인 파일은 이 버전에 없으면 네트워크에서 받고, 오프라인이면 예전 버전의 것이라도 쓴다.
+// 모듈 스크립트는 Origin 헤더를 붙여 요청하므로, 서버가 Vary: Origin을 보내면 미리 저장한 것과 짝이 안 맞는다. 그래서 Vary는 보지 않는다.
 async function fromCacheFirst(request, runtimeCache) {
-  const cached = await caches.match(request, { ignoreVary: true });
-  if (cached) return cached;
-  const response = await fetch(request);
+  const opts = { ignoreVary: true };
+  const current = await (await caches.open(PRECACHE)).match(request, opts);
+  if (current) return current;
+  if (new URL(request.url).pathname.startsWith(HASHED_PREFIX)) {
+    const any = await caches.match(request, opts);
+    if (any) return any;
+  }
+  let response;
+  try {
+    response = await fetch(request);
+  } catch (error) {
+    const any = await caches.match(request, opts);
+    if (any) return any;
+    throw error;
+  }
   if (runtimeCache && response.ok) {
     const cache = await caches.open(runtimeCache);
     cache.put(request, response.clone());

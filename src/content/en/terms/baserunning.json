@@ -1,6 +1,6 @@
 {
   "name": "Baserunning Run Value",
-  "aliases": ["baserunning runs", "extra bases taken", "stolen base value"],
+  "aliases": ["extra bases taken", "stolen base value"],
   "summary": "Runs a baserunner creates (or costs) by stealing bases and taking extra bases.",
   "easy": [
     "Going first to third on a single, or tagging and scoring on a fly ball, doesn't show up anywhere in a box score. Baserunning run value turns plays like that into runs.",

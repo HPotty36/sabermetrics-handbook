@@ -53,6 +53,16 @@ test('사이트 글자와 겹치는 글꼴 조각만 고른다', async () => {
   assert.deepEqual(fontUrls([{ path: '_astro/a.css', text: css }], '<p>가 &#8217; A</p>', '/'), ['/_astro/B.dd.woff2', '/_astro/P.0.aa.woff2', '/_astro/P.1.bb.woff2', '/_astro/W.ee.woff2']);
 });
 
+test('글에 없어도 CSS가 그리는 줄임표와 하이픈의 조각을 고른다', async () => {
+  const { fontUrls } = await import('../integrations/service-worker.mjs');
+  const faces =
+    '@font-face{font-family:P;src:url(/_astro/P.6.aa.woff2)format("woff2");unicode-range:U+2026}' +
+    '@font-face{font-family:P;src:url(/_astro/P.7.bb.woff2)format("woff2");unicode-range:U+2010}';
+  assert.deepEqual(fontUrls([{ path: '_astro/a.css', text: faces }], '<p>A</p>', '/'), []);
+  const css = '.a{overflow:hidden;text-overflow:ellipsis}.b{hyphens:auto}' + faces;
+  assert.deepEqual(fontUrls([{ path: '_astro/a.css', text: css }], '<p>A</p>', '/'), ['/_astro/P.6.aa.woff2', '/_astro/P.7.bb.woff2']);
+});
+
 test('CSS content에만 나오는 글자의 조각도 고르고, 상대 주소는 CSS 파일 자리에서 푼다', async () => {
   const { fontUrls } = await import('../integrations/service-worker.mjs');
   const css =

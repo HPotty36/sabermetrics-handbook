@@ -4,8 +4,9 @@ import { getCollection } from 'astro:content';
 import laddersJson from '../content/ladders.json';
 import stubsJson from '../content/stubs.json';
 import type { Lang } from './i18n.ts';
+import { termSearchNames } from './search.ts';
 import { laddersSchema, stubsSchema, type Ladder, type Scale, type Stub, type Term, type TermEn } from './schema.ts';
-import { formatIssues, validateEnglish, validateHandbook, validateLadderText } from './validate.ts';
+import { formatIssues, validateEnglish, validateHandbook, validateLadderText, validateSearchNames } from './validate.ts';
 
 /** 한 언어로 옮긴 용어. 화면은 이것만 쓴다. */
 export interface LocalTerm {
@@ -139,6 +140,7 @@ function localizeEn(t: TermEntry, en: TermEn): LocalTerm {
 }
 
 function shared(t: TermEntry, en: TermEn) {
+  const { names, aliases } = termSearchNames(t, en);
   return {
     id: t.id,
     level: t.level,
@@ -147,8 +149,8 @@ function shared(t: TermEntry, en: TermEn) {
     added: t.added,
     related: t.related,
     checked: t.checked,
-    searchNames: [t.abbr, t.chip, t.ko, en.name],
-    searchAliases: [...(t.aliases ?? []), ...(en.aliases ?? [])],
+    searchNames: names,
+    searchAliases: aliases,
   };
 }
 
@@ -192,16 +194,19 @@ async function readRaw(): Promise<Raw> {
   const stubs = stubsResult.data;
   const ladders = laddersResult.data;
 
-  // getCollection의 순서는 보장되지 않으므로 직접 정렬한다.
+  // getCollection의 순서는 보장되지 않으므로 직접 정렬한다. 마지막 기준은 빌드 기계의 로캘을 타지 않게 글자 코드로 비교한다.
   const terms = (await getCollection('terms'))
     .map((e) => ({ id: e.id, ...e.data }))
-    .sort((a, b) => a.level - b.level || a.order - b.order || a.id.localeCompare(b.id));
+    .sort((a, b) => a.level - b.level || a.order - b.order || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const en = (await getCollection('termsEn')).map((e) => ({ id: e.id, ...e.data }));
 
+  const enById = new Map(en.map((e) => [e.id, e]));
   const problems = [
     ...validateHandbook({ terms, stubs, ladders }),
     ...validateEnglish(terms, en),
     ...validateLadderText(ladders, stubs),
+    // 영어 파일이 없는 용어는 validateEnglish가 이미 알린다.
+    ...validateSearchNames(terms.filter((t) => enById.has(t.id)).map((t) => ({ id: t.id, ...termSearchNames(t, enById.get(t.id)!) }))),
   ];
   if (problems.length) fail(problems);
 

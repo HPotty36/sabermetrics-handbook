@@ -11,6 +11,8 @@
 //     광고 차단 앱이 manifest 링크를 지웠으면 그 사실을 함께 알린다.
 //   - 다른 앱 안의 브라우저(카카오톡, 네이버, 인스타그램 등): 설치할 수 없다. 브라우저로 여는 링크를 준다.
 //   이미 설치한 앱(standalone)으로 열었으면 단추를 보이지 않는다.
+import { isPlainClick } from '../lib/click.ts';
+
 const THEME_KEY = 'sh-theme';
 const LANG_KEY = 'sh-lang';
 
@@ -65,8 +67,10 @@ if (langParam === 'ko' || langParam === 'en') {
   } catch {}
 }
 
+// 새 탭으로 연 것(Ctrl·⌘ 클릭)은 이 탭의 언어를 바꾼 것이 아니므로 적지 않는다.
 document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((a) =>
-  a.addEventListener('click', () => {
+  a.addEventListener('click', (e) => {
+    if (!isPlainClick(e)) return;
     try {
       localStorage.setItem(LANG_KEY, a.dataset.langSwitch!);
     } catch {}

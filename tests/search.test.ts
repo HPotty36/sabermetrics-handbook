@@ -21,6 +21,18 @@ test('norm은 대소문자, 공백, 구두점을 무시하고 %와 +는 남긴�
   assert.equal(norm('a|b'), 'ab');
 });
 
+test('norm은 구두점만 있으면 빈 문자열이고, 두 번 해도 같다', () => {
+  assert.equal(norm('-'), '');
+  assert.equal(norm('(-'), '');
+  assert.equal(norm('.-'), '');
+  assert.equal(norm('a.-'), 'a-');
+  // 글자 몇 개와 구두점으로 만들 수 있는 짧은 문자열 전부
+  const chars = ['a', '-', '.', ' ', '(', '%', '+'];
+  let strs = [''];
+  for (let n = 0; n < 4; n++) strs = [...strs, ...strs.filter((s) => s.length === n).flatMap((s) => chars.map((c) => s + c))];
+  for (const s of strs) assert.equal(norm(norm(s)), norm(s), JSON.stringify(s));
+});
+
 test('검색어가 없으면 들어온 순서를 그대로 둔다', () => {
   assert.deepEqual(ids(''), ['ops', 'fip', 'oaa', 'wrc-plus']);
 });

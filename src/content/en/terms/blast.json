@@ -1,6 +1,6 @@
 {
   "name": "Blast",
-  "aliases": ["blasts", "squared up", "squared-up rate", "bat speed", "bat tracking"],
+  "aliases": ["blasts"],
   "summary": "A swing that is both fast and squared up. Statcast bat tracking keeps a separate count of them as its mark of a good swing.",
   "easy": [
     "Swing hard and mishit it, and the ball won't go far. Square it up on a slow swing, and there isn't much behind it. A blast is a swing that gets both right. In 2024, roughly 10% of competitive swings and 27% of batted balls were blasts."

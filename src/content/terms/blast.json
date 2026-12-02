@@ -2,16 +2,6 @@
   "abbr": "Blast",
   "chip": "블라스트",
   "ko": "블라스트",
-  "aliases": [
-    "배트트래킹",
-    "bat tracking",
-    "스퀘어드업",
-    "squared-up",
-    "bat speed",
-    "배트스피드",
-    "fast swing",
-    "빠른스윙"
-  ],
   "level": 3,
   "order": 80,
   "cats": [

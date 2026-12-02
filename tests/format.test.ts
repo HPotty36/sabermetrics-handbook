@@ -20,6 +20,15 @@ test('음수는 진짜 마이너스 기호로 쓴다', () => {
   assert.equal(fmt(-10, { fmt: 'int' }), '−10');
 });
 
+test('0으로 반올림된 음수에는 부호를 붙이지 않는다', () => {
+  assert.equal(fmt(-0.0004, { fmt: 'dec3' }), '.000');
+  assert.equal(fmt(-0.004, { fmt: 'dec2' }), '0.00');
+  assert.equal(fmt(-0.04, { fmt: 'dec1', unit: '°' }), '0.0°');
+  assert.equal(fmt(-0.4, { fmt: 'int' }), '0');
+  assert.equal(fmt(-0.05, { fmt: 'dec1' }), '−0.1');
+  assert.equal(fmt(-0.004, { fmt: 'dec3' }), '−.004');
+});
+
 test('pos는 막대 위 위치를 백분율 문자열로 준다', () => {
   assert.equal(pos(0.29, { min: 0.24, max: 0.36 }), '41.67');
   assert.equal(pos(-15, { min: -15, max: 20 }), '0.00');

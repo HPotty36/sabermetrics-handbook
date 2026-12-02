@@ -1,5 +1,6 @@
 // 읽은 진도(2-B): 읽은 용어를 이 브라우저에만 적어 두고(localStorage sh-read), 주제의 선에 칠한다. 어디로도 보내지 않는다.
-// - 읽음의 기준: 용어 페이지를 연 것만으로는 세지 않는다. 본문 끝([data-read-mark])이 화면에 들어오고, 페이지를 연 지 10초가 지나면 읽음이다.
+// - 읽음의 기준: 용어 페이지를 연 것만으로는 세지 않는다. 본문 끝([data-read-mark])에 닿은 채로 10초가 지나면 읽음이다.
+//   끝에 닿았다는 것은 끝이 화면에 보이거나, 그보다 아래(관련 용어, 출처)를 보고 있다는 뜻이다.
 //   한국어와 영어는 용어 id가 같아서 같은 기록을 쓴다.
 // - 칠하기: 첫 화면 전에는 Base.astro의 shMarkLine이 선마다 칠한다. 여기서는 기록이 바뀌었을 때(다른 탭, 지우기)와
 //   뒤로 가기로 저장본(bfcache)에서 돌아왔을 때 다시 칠한다.
@@ -59,26 +60,27 @@ addEventListener('pageshow', (e) => {
 // 용어 페이지: 본문 끝까지 오고 충분히 머물렀으면 읽음으로 적는다.
 const id = document.body.dataset.term;
 const mark = document.querySelector('[data-read-mark]');
-if (id && mark && !load().includes(id)) {
-  // 끝이 화면에 보이는 채로 머문 시간이 지나야 읽음이다(열자마자 끝까지 내렸다가 맨 위로 돌아가 기다린 것은 세지 않는다).
-  let seen = false;
-  let waited = false;
-  const done = () => {
-    if (!seen || !waited) return;
-    const ids = load();
-    if (!ids.includes(id)) save([...ids, id]);
-    io?.disconnect();
-  };
-  const io =
-    'IntersectionObserver' in window
-      ? new IntersectionObserver((entries) => {
-          seen = entries[entries.length - 1].isIntersecting;
-          done();
-        })
-      : null;
-  io?.observe(mark);
-  setTimeout(() => {
-    waited = true;
-    done();
-  }, DWELL_MS);
+if (id && mark && !load().includes(id) && 'IntersectionObserver' in window) {
+  // 끝에 닿는 순간부터 시계를 재고, 끝보다 위로 돌아가면 시계를 멈춘다. 끝에 머문 시간이 이어서 10초여야 한다.
+  // 예전에는 ‘연 지 10초’와 ‘지금 끝이 보임’을 따로 봐서, 9초 동안 위에 있다가 끝으로 내리면 1초 만에 읽음이 됐다.
+  // 화면 위쪽을 아주 넓게 잡아서(rootMargin), 끝이 화면에 보이거나 화면 위로 지나갔으면 ‘겹침’이다.
+  // 그러면 끝에 닿고 벗어나는 일이 늘 화면 아래 가장자리를 지나므로, 맨 아래에서 맨 위로 한 번에 뛰어도 알림이 온다.
+  let timer = 0;
+  const io = new IntersectionObserver(
+    (entries) => {
+      const atEnd = entries[entries.length - 1].isIntersecting;
+      if (atEnd && !timer) {
+        timer = window.setTimeout(() => {
+          const ids = load();
+          if (!ids.includes(id)) save([...ids, id]);
+          io.disconnect();
+        }, DWELL_MS);
+      } else if (!atEnd && timer) {
+        clearTimeout(timer);
+        timer = 0;
+      }
+    },
+    { rootMargin: '1000000px 0px 0px 0px' },
+  );
+  io.observe(mark);
 }

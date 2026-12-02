@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { laddersSchema, stubsSchema, termEnSchema, termSchema } from '../src/lib/schema.ts';
-import { validateEnglish, validateHandbook, validateLadderText } from '../src/lib/validate.ts';
+import { termSearchNames } from '../src/lib/search.ts';
+import { validateEnglish, validateHandbook, validateLadderText, validateSearchNames } from '../src/lib/validate.ts';
 
 const dir = new URL('../src/content/', import.meta.url);
 const readJson = (path: string | URL) => JSON.parse(readFileSync(path, 'utf8'));
@@ -48,6 +49,11 @@ test('주제와 준비 중 용어의 글을 빌드와 같은 규칙으로 검사
   assert.deepEqual(validateLadderText(withNumber, stubs).length, 1);
   const withName = [{ ...ladders[0], intro: 'RE24와 K-BB%는 이름이다.' }, ...ladders.slice(1)];
   assert.deepEqual(validateLadderText(withName, stubs), []);
+});
+
+test('검색 이름(두 언어의 이름과 별칭)이 용어 사이에서 겹치지 않는다', () => {
+  const en = new Map(enTerms.map(({ id, raw }) => [id, raw]));
+  assert.deepEqual(validateSearchNames(terms.map(({ id, raw }) => ({ id, ...termSearchNames(raw, en.get(id)) }))), []);
 });
 
 test('참조가 모두 이어진다', () => {
