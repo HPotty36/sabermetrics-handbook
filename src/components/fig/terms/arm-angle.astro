@@ -22,7 +22,7 @@ const en: typeof ko = {
 };
 const L = lang === 'ko' ? ko : en;
 ---
-<Fig h={210} alt={L.alt} caption={L.caption}>
+<Fig h={210} top={23} alt={L.alt} caption={L.caption}>
   <path class="ln ln-1 ln-muted ln-dash" d={`M${S[0]} ${S[1]}H${S[0] - 150}`} />
   <path class="ln ln-1 ln-muted ln-dash" d={`M${S[0]} ${S[1]}L${n(ux)} ${n(uy)}`} />
   <text x={S[0] - 150} y={S[1] + 18} class="tx-s">{L.side}</text>

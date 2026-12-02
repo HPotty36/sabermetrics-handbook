@@ -4,7 +4,7 @@
   "summary": "The percentage of all pitches that are either taken for a called strike or swung at and missed.",
   "easy": [
     "A strikeout only shows up once the plate appearance is over. CSW% is tallied pitch by pitch, counting each one that got the better of the hitter.",
-    "Every pitch adds to the sample, so it fills in fast. A game or two is enough to get a rough idea of whether a pitcher's stuff was working that day. Pitcher List's introduction treats 30% or better in a start as a good outing, while noting that for a reliever throwing one inning, 30% is a little below average."
+    "Every pitch is part of the sample, so it builds quickly. One start's CSW% can hint at whether a pitcher's stuff was working that day, but Pitcher List's introduction found that a season figure takes about ten starts to settle."
   ],
   "scale": {
     "avg": "2026 MLB average 27% (FanGraphs C+SwStr%)",

@@ -1,6 +1,6 @@
 {
   "name": "Whiff Rate",
-  "aliases": ["whiff percentage", "swing and miss rate", "SwStr%"],
+  "aliases": ["whiff percentage", "swing and miss rate", "SwStr%", "whiffs", "swinging strike", "swinging strikes"],
   "summary": "Of the pitches a hitter swings at, the share he misses completely.",
   "easy": [
     "The key is the denominator: swings, not pitches. Swing ten times and miss three, and the whiff rate is 30%. Pitches he just watches don't count at all.",

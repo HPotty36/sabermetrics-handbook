@@ -33,7 +33,7 @@ const en: typeof ko = {
 };
 const L = lang === 'ko' ? ko : en;
 ---
-<Fig h={252} alt={L.alt} caption={L.caption}>
+<Fig h={252} top={27} alt={L.alt} caption={L.caption}>
   <path class="ln ln-1" d={`M${n(lx)} ${n(ly)}L${H[0]} ${H[1]}L${n(rx)} ${n(ry)}`} />
   <path class="ln ln-1 ln-muted" d={`M${n(b1[0])} ${n(b1[1])}L${n(b2[0])} ${n(b2[1])}L${n(b3[0])} ${n(b3[1])}`} />
   {[b1, b2, b3].map((p) => <path class="fi-paper ln ln-1" d={base(p)} />)}

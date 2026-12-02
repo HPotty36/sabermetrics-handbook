@@ -4,7 +4,7 @@
   "summary": "The vertical angle at which the ball leaves the bat. Zero is parallel to the ground, positive is up, negative is into the dirt.",
   "easy": [
     "Two balls hit equally hard can end up in completely different places depending on the angle. Too low and it's a grounder, too high and it's an infield pop-up. Statcast roughly calls anything under 10 degrees a ground ball, 10 to 25 a line drive, 25 to 50 a fly ball and above 50 a pop-up.",
-    "A hitter's average launch angle hints at what kind of hitter he is: high means he lifts the ball, low means lots of grounders. Pitchers get sorted into fly-ball and ground-ball types the same way, by the average angle of the balls hit against them."
+    "It's also how ground-ball and fly-ball pitchers get told apart: a pitcher whose batted balls allowed have a low average angle keeps the ball on the ground. Hitters work the same way. An average above the league's means he lifts the ball; below it, he tends to put it on the ground."
   ],
   "scale": {
     "avg": "2026 MLB average 14° (13.9°; 2025: 13.5°)",
@@ -17,7 +17,7 @@
   },
   "deep": [
     "Launch angle alone can't pick out good contact. A ball hit at 25 degrees is a routine fly if it's hit softly, and over the wall if it comes off the bat at more than 100 mph. That's why it gets combined with exit velocity in categories like barrels.",
-    "Bunts are left out of a hitter's average. A pitcher's average uses every ball hit against him. The MLB average was 13.9 degrees in 2026, a bit higher than 13.5 in 2025."
+    "The 2026 MLB average was 13.9 degrees, up a bit from 13.5 in 2025. Averages are built from each batted ball's angle; a hitter's leaves out bunts, and a pitcher's uses the balls hit against him (MLB glossary)."
   ],
   "myth": {
     "claim": "Raising your launch angle means more home runs.",

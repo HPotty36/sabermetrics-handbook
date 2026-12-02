@@ -17,7 +17,7 @@
   "deep": [
     "It adds up the total distance the head of the bat travels in three dimensions, from the first frame of bat tracking (usually about 150 milliseconds before contact) to contact. It went public with bat tracking in May 2024.",
     "In the first month of 2024, league-wide, shorter-than-average swings hit .258 and slugged .359 with a 19% whiff rate, while longer swings hit .235 and slugged .422 with a 30% whiff rate. The trade between contact and power is right there in the numbers.",
-    "It overlaps with bat speed but isn't the same thing. Two swings of the same length can differ a lot in bat speed."
+    "Keep it apart from bat speed. Length is how far the bat head travels; bat speed is how fast the bat is moving when it meets the ball. A long swing can arrive slowly and a short one quickly, and it takes both numbers side by side to tell a short, fast swing from a long, slow one."
   ],
   "myth": {
     "claim": "A short swing is a good swing.",

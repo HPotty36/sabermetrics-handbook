@@ -2,22 +2,30 @@
 //   npm run check:sources                  모든 출처를 열어 본다
 //   npm run check:sources -- --days 120    마지막 확인이 120일보다 오래된 용어도 알린다(기본 180일, --days=120도 된다)
 // 봇을 막는 사이트(www.fangraphs.com 등)는 403·429나 Cloudflare 확인 화면(503)을 주므로 ‘막힘’으로 따로 적고 실패로 치지 않는다.
-// 네트워크가 잠깐 끊긴 것을 죽은 링크로 적지 않도록, 200이 아니면 조금 기다렸다가 두 번 더 열어 본다.
+// 네트워크가 잠깐 끊긴 것을 죽은 링크로 적지 않도록, 열리지 않으면(2xx가 아니면) 조금 기다렸다가 두 번 더 열어 본다.
 import { execFile } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
+// 인자는 --days 하나뿐이다. 모르는 인자, 두 번 적은 --days, 0 이상의 정수가 아닌 값(‘1e2’, ‘0x10’, 빈 값)은 오류로 멈춘다.
+// 예전에는 오타(--dayz)를 말없이 넘기고 기본값으로 돌았다.
 function readDays(argv) {
-  const i = argv.findIndex((a) => a === '--days' || a.startsWith('--days='));
-  if (i < 0) return 180;
-  const raw = argv[i].includes('=') ? argv[i].split('=')[1] : argv[i + 1];
-  const n = Number(raw);
-  // 빈 값(‘--days=’)은 Number('')가 0이라 따로 막는다.
-  if (!raw?.trim() || !Number.isInteger(n) || n < 0) {
-    console.error(`--days에는 0 이상의 정수를 적는다(받은 값: ${raw ?? '없음'}).`);
+  const fail = (msg) => {
+    console.error(`${msg}\n쓰는 법: npm run check:sources -- [--days N]`);
     process.exit(2);
+  };
+  let days;
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    let raw;
+    if (a === '--days') raw = argv[++i];
+    else if (a.startsWith('--days=')) raw = a.slice('--days='.length);
+    else fail(`모르는 인자다: ${a}`);
+    if (days !== undefined) fail('--days를 두 번 적었다.');
+    if (raw === undefined || !/^\d+$/.test(raw)) fail(`--days에는 0 이상의 정수를 적는다(받은 값: ${raw ?? '없음'}).`);
+    days = Number(raw);
   }
-  return n;
+  return days ?? 180;
 }
 
 const dir = new URL('../src/content/terms/', import.meta.url);
@@ -57,7 +65,8 @@ function probe(url) {
   });
 }
 
-const kind = (r) => (r.error ? 'dead' : r.code === 200 ? 'ok' : r.code === 403 || r.code === 429 || (r.code === 503 && r.challenge) ? 'blocked' : 'dead');
+// 2xx는 모두 열린 것이다(204 등).
+const kind = (r) => (r.error ? 'dead' : r.code >= 200 && r.code < 300 ? 'ok' : r.code === 403 || r.code === 429 || (r.code === 503 && r.challenge) ? 'blocked' : 'dead');
 const label = (r) => r.error ?? String(r.code);
 
 const result = new Map();

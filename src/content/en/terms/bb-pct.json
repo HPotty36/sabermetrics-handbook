@@ -1,6 +1,6 @@
 {
   "name": "Walk Rate",
-  "aliases": ["BB rate", "walk percentage", "BB/9"],
+  "aliases": ["BB rate", "walk percentage", "BB/9", "walks per nine", "walks per 9"],
   "summary": "The share of plate appearances that end in a walk. For pitchers, it's walks allowed per batter faced.",
   "easy": [
     "For a hitter, a walk is a trip to first earned with his eyes. It takes telling balls from strikes and the patience to hold off even when behind in the count.",
@@ -26,7 +26,7 @@
   "deep": [
     "Pitchers were long judged by walks per nine innings (BB/9). Measured per inning, a pitcher who gives up lots of hits faces more batters each inning, which muddies the number. Dividing by batters faced isolates the walk habit itself.",
     "The MLB average climbed to 8.9% in 2026, up noticeably from 8.4% in 2025. The KBO was at 9.4% the same year.",
-    "Power hitters tend to walk a lot and strike out a lot: pitchers work around them, and big swings miss more often. Hitters who focus on contact are usually low in both."
+    "Walk rate alone doesn't show what kind of hitter you have. Set it beside strikeout rate and the power hitters, high in both, separate from the contact hitters, low in both (FanGraphs Library). Part of a slugger's walk total comes from pitchers working around him."
   ],
   "sources": [
     { "t": "MLB.com Glossary · Walk Rate", "u": "https://www.mlb.com/glossary/advanced-stats/walk-rate" },

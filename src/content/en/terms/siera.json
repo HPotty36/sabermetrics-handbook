@@ -7,7 +7,7 @@
     "SIERA's formula accounts for that overlap, which is why it's generally considered a slightly better read than FIP or xFIP on strikeout pitchers and heavy ground-ball pitchers."
   ],
   "deep": [
-    "The inputs are strikeouts per plate appearance, walks per plate appearance, and ground balls minus fly balls (the original version in the MLB glossary also subtracts infield pop-ups). Squared terms and cross terms sit on top of those to model the interactions, such as how much a ground ball is worth as the strikeout rate climbs.",
+    "The inputs are strikeouts per plate appearance, walks per plate appearance, and ground balls minus fly balls (the original version in the MLB glossary also subtracts infield pop-ups). Squared terms and cross terms sit on top of those to model the interactions, such as how much a ground ball is worth as the strikeout rate climbs. FanGraphs' version also has a term for the share of innings thrown as a starter, and its constant is reset each year to match the league ERA.",
     "Like xFIP, it doesn't use home runs allowed directly. Where xFIP plugs the same HR/FB rate in for every pitcher, though, SIERA builds in the tendency of high-strikeout pitchers to give up fewer homers and fewer hits.",
     "It was first published at Baseball Prospectus, and the version most people use now is FanGraphs' revision. The two versions use different formulas and give different values, so say whose SIERA you're quoting."
   ],

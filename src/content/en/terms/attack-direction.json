@@ -3,8 +3,8 @@
   "aliases": ["pull", "oppo", "bat direction"],
   "summary": "The left-right direction the bat's sweet spot is moving at the moment it meets the ball, as an angle.",
   "easy": [
-    "A line from home plate to straightaway center is 0 degrees. If the bat is heading toward the hitter's pull side (left field for a righty), it's recorded as 'pull,' and toward the other way as 'oppo.'",
-    "It's tied directly to timing. The bat keeps turning through the swing, so meeting the ball early, out front, moves the angle toward pull, and meeting it late moves it toward oppo."
+    "When a right-handed hitter turns on an inside pitch out front, the bat's sweet spot is already heading toward left field as it meets the ball. When he lets an outside pitch travel deep, it's still heading toward right. Attack direction records that left-right direction at contact as an angle away from straightaway center, labeled pull or oppo.",
+    "The direction the bat is moving keeps turning throughout the swing, so meeting the ball a touch early pushes the number toward pull and a touch late pushes it toward oppo, by a lot. That makes it a way to read a hitter's timing as well."
   ],
   "scale": {
     "avg": "2026 MLB average 2° (pull side; 2025: 2°)",
@@ -16,8 +16,8 @@
     "note": "Pull is plotted as + and oppo as −. The ends show the usual range of season averages."
   },
   "deep": [
-    "It came out in May 2025, together with attack angle and swing path tilt. Attack angle is the bat's up-or-down direction at contact; attack direction is its left-or-right direction at the same moment. On a whiff, it's measured where bat and ball crossed paths.",
-    "The 2026 MLB average was 2.1 degrees toward pull, and season averages range from about 15 degrees pull to 10 degrees oppo. Some hitters sit right around 0.",
+    "Swings and misses get a value too, taken the same way where the bat and ball crossed paths. Whether the bat was moving up or down at that point is attack angle, and the two first appeared on Baseball Savant in May 2025 along with swing path tilt.",
+    "The league average isn't zero but 2.1 degrees toward pull (2026 MLB), which means the typical swing meets the ball while heading slightly to the pull side of center. The MLB glossary puts hitters' season averages between roughly 15 degrees pull and 10 degrees oppo.",
     "It isn't the direction of the batted ball. The bat can be moving toward the pull side and the ball can still go elsewhere, depending on where it hit the bat and where the pitch was."
   ],
   "sources": [

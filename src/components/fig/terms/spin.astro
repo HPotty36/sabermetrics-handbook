@@ -32,7 +32,7 @@ const en: typeof ko = {
 };
 const L = lang === 'ko' ? ko : en;
 ---
-<Fig h={176} alt={L.alt} caption={L.caption}>
+<Fig h={176} top={26} alt={L.alt} caption={L.caption}>
   <PitchSide rubber={L.rubber} plate={L.plate} />
   <path class="ln ln-1 ln-groove" d={pitchPath()} />
   {ticks.map((d) => <path class="ln ln-red ln-2" d={d} />)}

@@ -1,9 +1,9 @@
 {
   "name": "On-base Percentage",
-  "aliases": ["on base percentage", "on-base average", "OBA"],
+  "aliases": ["on base percentage", "on-base average", "OBA", "on base"],
   "summary": "How often a hitter reaches base on a hit, a walk or a hit-by-pitch.",
   "easy": [
-    "The most basic thing a hitter can do is not make an out. A team only gets 27 of them, and every out a hitter avoids hands one more chance to the batters behind him.",
+    "A half-inning ends at three outs. Every time a hitter reaches first without making one, by a hit or a walk, the inning keeps going and the next batter gets his turn. The more high-OBP hitters a lineup has, the more often it bats with runners on.",
     "Batting average ignores walks completely. OBP counts a walk the same as a hit: one more time on base. Hitters with a good eye end up well above their batting average, and in 2026 league OBP ran 74 points above batting average in MLB and 78 in the KBO."
   ],
   "scale": {
@@ -12,8 +12,8 @@
     "marks": [
       { "v": 0.29, "t": "Very poor" },
       { "v": 0.34, "t": "Above average" },
-      { "v": 0.37, "t": "Good" },
-      { "v": 0.39, "t": "Elite" }
+      { "v": 0.37, "t": "Great" },
+      { "v": 0.39, "t": "Excellent" }
     ],
     "note": "Approximate cutoffs for one MLB season."
   },
@@ -28,8 +28,8 @@
     ]
   },
   "deep": [
-    "Reaching on an error, a fielder's choice or a dropped third strike doesn't count. Sacrifice flies stay in the denominator, but sacrifice bunts come out, since a bunt is usually the manager's call rather than the hitter's.",
-    "Dodgers executive Branch Rickey and statistician Allan Roth started using it in the 1940s and '50s, but it only became an official MLB stat in 1984. It became famous through the early-2000s 'Moneyball' story of Oakland picking up high-OBP hitters cheaply.",
+    "The denominator is nearly plate appearances, minus sacrifice bunts and catcher's interference. Sacrifice flies stay in, so a fly ball that brings in the runner from third still costs a hitter OBP, unlike batting average, where a sac fly isn't an at-bat. Reaching on an error, a fielder's choice or a dropped third strike doesn't count as reaching base.",
+    "MLB didn't make it an official stat until 1984, though Branch Rickey and statistician Allan Roth had been using it with the Dodgers back in the 1940s and '50s (MLB glossary).",
     "Every time on base counts the same, so a walk and a home run are both a 1. That's why it usually gets paired with slugging, and adding the two gives you OPS."
   ],
   "myth": {

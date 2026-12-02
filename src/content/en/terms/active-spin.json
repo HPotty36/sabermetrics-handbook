@@ -4,7 +4,7 @@
   "summary": "The share of a pitch's spin that goes into making it move.",
   "easy": [
     "Not all the spin on a pitch turns into movement. Active spin is the share that does. At 100%, every bit of spin goes into bending the ball.",
-    "Backspin, topspin or sidespin all count as active as long as the ball spins at a right angle to its flight. The more a pitcher twists his wrist and releases the ball like a football, the more spin goes around the direction of travel and the lower the number."
+    "If the spin axis is at a right angle to the ball's flight, all of the spin bends the pitch; if the axis points straight along the flight path, the ball just turns in place like a drill bit and doesn't bend at all. Real pitches have axes tilted somewhere in between, and only the right-angle share counts as active spin."
   ],
   "scale": {
     "marks": [

@@ -1,7 +1,9 @@
 ---
 // LI: 이번 타석에서 승리 확률이 얼마나 크게 움직일 수 있는지를 평균 상황과 견준 값. 평균이 1.0이다.
-// 가상의 20타석을 LI 눈금 위에 점으로 놓는다. 낮음 12, 보통 6, 높음 2로, FanGraphs가 적은 실제 경기 상황의 비율
-// (1보다 낮음 60%, 2를 넘음 10%)과 같다. 예전 그림은 0~3의 LI 눈금 아래에 0~100%의 비율 막대를 같은 폭으로 그려 경계가 어긋나 보였다.
+// 가상의 20타석을 LI 눈금 위에 점으로 놓는다. 1 미만 12, 1~2 6, 2 이상 2로, FanGraphs가 적은 실제 경기 상황의 비율
+// (1보다 낮음 60%, 2를 넘음 10%)과 같다. 묶음 이름은 그 출처의 경계(1과 2)를 쓴다. FanGraphs는 0.85 아래만 ‘낮음’으로 치므로,
+// 1 미만 12개 가운데 셋은 0.85~1(보통)에 둔다(예전 그림은 12개를 모두 0.85 아래에 두고 ‘낮음 12타석’이라 적었다).
+// 예전 그림은 0~3의 LI 눈금 아래에 0~100%의 비율 막대를 같은 폭으로 그려 경계가 어긋나 보였다.
 import { lin, n } from '../../../lib/fig.ts';
 import type { Lang } from '../../../lib/i18n.ts';
 import Fig from '../Fig.astro';
@@ -10,8 +12,8 @@ const { lang } = Astro.props as { lang: Lang };
 const x = lin(0, 3, 20, 312);
 const AXIS = 96;
 const R = 4.5;
-// 가상의 타석 20개. 낮음(0.85 아래) 12개는 모두 1보다 낮고, 보통 6개는 1~2, 높음 2개 가운데 하나는 눈금 밖(10 가까이)이다.
-const low = [0.06, 0.12, 0.2, 0.28, 0.33, 0.4, 0.47, 0.52, 0.6, 0.66, 0.74, 0.8];
+// 가상의 타석 20개. 1 미만 12개(그중 셋은 0.85~1), 1~2 6개, 2 이상 2개 가운데 하나는 눈금 밖(10 가까이)이다.
+const low = [0.06, 0.13, 0.21, 0.29, 0.37, 0.45, 0.53, 0.62, 0.72, 0.86, 0.92, 0.98];
 const mid = [1.08, 1.2, 1.33, 1.5, 1.66, 1.85];
 const high = [2.45];
 const FAR = 344; // 눈금 밖의 점(LI 10 가까이)
@@ -25,14 +27,14 @@ const dots = [...low, ...mid, ...high].map((v) => {
   return { cx, cy: AXIS - 10 - row * (R * 2 + 1), hot: v >= 2 };
 });
 const ko = {
-  alt: '가상의 20타석을 LI 눈금에 놓았다. 0.85 아래 낮은 레버리지 12타석, 보통 6타석, 2.0 이상 높은 레버리지 2타석이다.',
-  caption: '가상의 20타석을 LI 눈금에 놓았다. 1.0이 평균적인 타석이고, FanGraphs는 0.85 아래를 낮은 레버리지, 2.0 이상을 높은 레버리지로 나눈다. 실제 경기 상황도 이 20타석처럼 60%가 1보다 낮고, 2를 넘는 것은 10%뿐이다. 승부가 걸린 순간에는 10 가까이 간다.',
-  low: '낮음 12타석', mid: '보통 6타석', high: '높음 2타석', avg: '평균', far: '≈10',
+  alt: '가상의 20타석을 LI 눈금에 놓았다. 1 미만 12타석(그중 셋은 0.85~1), 1~2 6타석, 2 이상 2타석이다.',
+  caption: '가상의 20타석을 LI 눈금에 놓았다. 1.0이 평균적인 타석이다. 실제 경기 상황도 이 20타석처럼 60%가 1보다 낮고, 2를 넘는 것은 10%뿐이다(FanGraphs). FanGraphs는 0.85 아래를 낮은 레버리지, 2.0 이상을 높은 레버리지로 나누니, 1 미만 12타석 가운데 0.85~1의 셋은 보통으로 친다. 승부가 걸린 순간에는 10 가까이 간다.',
+  low: '1 미만 12타석', mid: '1~2 6타석', high: '2 이상 2타석', avg: '평균', far: '≈10',
 };
 const en: typeof ko = {
-  alt: 'Twenty made-up plate appearances on the LI scale: 12 low leverage (under 0.85), 6 medium, 2 high (2.0 and up).',
-  caption: 'Twenty made-up plate appearances placed on the LI scale. 1.0 is an average plate appearance; FanGraphs calls anything under 0.85 low leverage and 2.0 and up high. Real game situations split the same way as these twenty: 60% are under 1, and only 10% top 2. The biggest moments approach 10.',
-  low: 'Low: 12 PA', mid: 'Medium: 6 PA', high: 'High: 2 PA', avg: 'avg', far: '≈10',
+  alt: 'Twenty made-up plate appearances on the LI scale: 12 under 1 (three of them between 0.85 and 1), 6 between 1 and 2, and 2 at 2 or above.',
+  caption: 'Twenty made-up plate appearances placed on the LI scale. 1.0 is an average plate appearance. Real game situations split the same way as these twenty: 60% are under 1, and only 10% top 2 (FanGraphs). FanGraphs calls anything under 0.85 low leverage and 2.0 and up high, so the three of the twelve that sit between 0.85 and 1 count as medium. The biggest moments approach 10.',
+  low: 'Under 1: 12 PA', mid: '1–2: 6 PA', high: '2 and up: 2 PA', avg: 'avg', far: '≈10',
 };
 const L = lang === 'ko' ? ko : en;
 ---
@@ -49,7 +51,7 @@ const L = lang === 'ko' ? ko : en;
   <text x={n(x(2))} y="116" text-anchor="middle" class="tx-s">2.0</text>
   <text x={n(x(3))} y="116" text-anchor="middle" class="tx-s">3.0</text>
   <text x={FAR} y="116" text-anchor="middle" class="tx-s">{L.far}</text>
-  <text x={n((x(0) + x(0.85)) / 2)} y="140" text-anchor="middle" class="tx-ink tx-s">{L.low}</text>
-  <text x={n((x(0.85) + x(2)) / 2)} y="140" text-anchor="middle" class="tx-ink tx-s">{L.mid}</text>
+  <text x={n((x(0) + x(1)) / 2)} y="140" text-anchor="middle" class="tx-ink tx-s">{L.low}</text>
+  <text x={n((x(1) + x(2)) / 2)} y="140" text-anchor="middle" class="tx-ink tx-s">{L.mid}</text>
   <text x={n((x(2) + FAR) / 2)} y="140" text-anchor="middle" class="tx-red tx-b tx-s">{L.high}</text>
 </Fig>

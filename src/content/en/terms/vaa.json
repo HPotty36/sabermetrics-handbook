@@ -9,14 +9,14 @@
   "scale": {
     "avg": "2026 MLB four-seam average −4.6° (2025: −4.7°)",
     "marks": [
-      { "v": -5.5, "t": "Steep" },
-      { "v": -4.0, "t": "Flat" }
+      { "v": -5.1, "t": "0.5° steeper than average" },
+      { "v": -4.1, "t": "0.5° flatter than average" }
     ],
-    "note": "Four-seamers only. Pitch height moves the angle a lot, so only compare pitches thrown at similar heights."
+    "note": "Four-seamers only. Pitch height moves the angle a lot, so FanGraphs' 2022 primer compares each pitch with the four-seam average at the same height ('VAA above average'), where about 0.5° is one standard deviation. The marks sit 0.5° either side of the 2026 average, which carries that meaning only for pitches thrown at the same height."
   },
   "deep": [
     "Throw a pitch higher and its angle gets flatter naturally. For comparing pitchers, people use a VAA adjusted for pitch height. Without it, anyone who just pitches high a lot gets more credit than he deserves.",
-    "A flat angle comes from a low release height, long extension, high velocity and plenty of induced vertical break (IVB). A shorter pitcher or one with a low arm slot can have a high fastball that plays much better than you'd guess.",
+    "A flat angle comes from high velocity, a low release point and plenty of induced vertical break (IVB). A shorter pitcher or one with a low arm slot can have a high fastball that plays much better than you'd guess.",
     "Pitches built to drop, like curveballs and sinkers, are the opposite case. A steep angle is what makes them work, so flatter isn't always better."
   ],
   "sources": [

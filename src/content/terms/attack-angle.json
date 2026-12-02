@@ -55,7 +55,7 @@
   ],
   "myth": {
     "claim": "어택 앵글은 높을수록 장타가 나온다.",
-    "truth": "투구가 들어오는 각도와 맞아야 한다. 배트의 진입 각도가 공의 진입 각도(VAA)와 비슷할수록 배트가 공의 궤적에 오래 머물러서 정타 확률이 올라간다."
+    "truth": "Statcast가 타자에게 가장 가치 있는 구간으로 보는 건 5~20도다. 각도가 높을수록 제대로 맞힌 공도 뜬공이 되기 쉬워서, 20도를 넘기면 오히려 손해를 볼 수 있다."
   },
   "related": [
     "blast",
@@ -86,5 +86,5 @@
       "u": "https://baseballsavant.mlb.com/leaderboard/bat-tracking/swing-path-attack-angle?gameType=Regular&minSwings=q&seasonStart=2026&seasonEnd=2026&type=league"
     }
   ],
-  "checked": "2026-10-29"
+  "checked": "2026-12-02"
 }

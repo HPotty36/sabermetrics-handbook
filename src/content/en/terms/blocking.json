@@ -4,11 +4,11 @@
   "summary": "How many tough pitches a catcher kept in front of him, compared with what an average catcher would have.",
   "easy": [
     "When a pitch bounces in the dirt or sails wide, the catcher has to stop it with his body. If he doesn't, it's a wild pitch or a passed ball and every runner moves up a base.",
-    "Blocking gives each pitch a probability of getting away, then credits the catcher when he does better than that and debits him when he does worse. Stopping a pitch that gets away 90% of the time is worth +0.90; stopping one that gets away 10% of the time is +0.10."
+    "Statcast first gives every pitch that reaches the catcher a chance of becoming a wild pitch or passed ball, then compares what actually happened with that chance. Smother a bounced pitch that gets by 60% of the time and he earns +0.60; let that same pitch through and he loses the 0.40 chance he had of stopping it (−0.40)."
   ],
   "deep": [
-    "The probability comes from pitch location, speed and movement, where the catcher is set up, and the handedness of pitcher and batter. Wild pitches and passed balls are lumped together, so the scorer's call on which was which doesn't affect the result.",
-    "There's also a per-game rate, based on an average catcher seeing about 40 blocking chances a game. In Fielding Run Value, each block is worth 0.25 runs."
+    "The probability model takes in where the catcher is set up, which hand the pitcher and batter use, and the pitch's location, speed and movement. Wild pitches and passed balls are counted together, so the scorer's call on which was which doesn't affect the result.",
+    "Savant splits pitches into easy (over a 95% chance of being blocked), medium (85 to 95%) and tough (under 85%). For runs, each block above average counts as 0.25, and that figure goes into Fielding Run Value. There's also a per-game rate, set on an average catcher seeing about 40 blocking chances a game, so catchers with different playing time can be compared."
   ],
   "sources": [
     { "t": "Baseball Savant · Catcher Blocking leaderboard", "u": "https://baseballsavant.mlb.com/leaderboard/catcher-blocking" },

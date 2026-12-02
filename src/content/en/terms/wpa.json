@@ -1,10 +1,10 @@
 {
   "name": "Win Probability Added",
-  "aliases": ["win expectancy", "WE", "+WPA", "-WPA"],
+  "aliases": ["win expectancy", "WE", "+WPA", "-WPA", "clutch"],
   "summary": "The change in a team's chance of winning from before a play to after it, credited to the batter and pitcher involved.",
   "easy": [
-    "A home run that breaks a tie in the ninth and one that comes with a ten-run lead don't weigh the same. WPA measures the difference in win probability.",
-    "If a team's chance of winning is 40% before a plate appearance and a double pushes it to 70%, the batter gets +0.30 and the pitcher −0.30. Add those up over a season for the player's WPA; +1 means one win more than average."
+    "At any point in a game, the inning, the score, the outs and the runners give each team a chance of winning; it's the win probability graph you see on broadcasts. That line swings hard late in close games and barely twitches once one team is far ahead, even on a home run.",
+    "Say a double in the bottom of the eighth lifts the home team's chances from 35% to 63% in a made-up game: the batter gets +0.28 and the pitcher who gave it up −0.28. Add up everything a player gets over a season for his season WPA; +1 means one win more than an average player."
   ],
   "scale": {
     "avg": "Average 0.0 (by definition)",
@@ -20,13 +20,13 @@
     "expr": "WPA = win probability after the play − win probability before the play"
   },
   "deep": [
-    "Whatever the batter gains, the pitcher loses, so at the end of a game the winning team's players add up to +0.5 and the losing team's to −0.5. Defense isn't split out; it all goes to the pitcher, so position players' WPA moves only with their hitting and baserunning.",
-    "It measures how much a player's performance mattered, not how well he played. Players who get lots of big chances can pile up big totals in either direction. FanGraphs treats WPA as a number for telling the story of games and advises against using it to predict anything.",
+    "FanGraphs' win probability starts every game at 50-50 and ends at 100% for one team and 0% for the other. Each play's change goes to the players on that team, so over one game the winners' WPA adds up to +0.5 and the losers' to −0.5. The defense's share isn't split off; it goes to the pitcher, so position players' WPA moves only with their hitting and baserunning.",
+    "WPA carries as much opportunity as ability. The same hitting piles up faster for a batter who keeps coming up late in close games, and costs him more when he fails. That makes it a poor guide to next season (FanGraphs says as much) but a good way to look back at who decided a game.",
     "FanGraphs also splits a season's WPA into the sum of the good plays (+WPA) and the sum of the bad ones (−WPA)."
   ],
   "myth": {
     "claim": "Players with a high WPA are clutch.",
-    "truth": "A big WPA records that a player got lots of big chances and came through in them. There's little evidence that it's a skill that carries over from year to year."
+    "truth": "WPA mixes hitting ability with how often a player came up in big spots, so it can't isolate clutch ability. A good hitter who gets lots of big at-bats will post a high WPA whether or not he's clutch."
   },
   "sources": [
     { "t": "FanGraphs Library · WPA", "u": "https://library.fangraphs.com/misc/wpa/" },

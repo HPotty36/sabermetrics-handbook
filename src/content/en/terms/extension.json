@@ -15,7 +15,7 @@
     "note": "Four-seamers only. Distribution of the 270 pitchers who threw at least 300 of them in 2026."
   },
   "deep": [
-    "Tall pitchers with long arms tend to get the most extension. It's an ingredient in perceived velocity: longer-than-average extension makes perceived velocity come out higher than actual velocity, and shorter extension makes it lower.",
+    "Extension feeds into perceived velocity. Statcast uses the league-average extension as its reference point: a pitch released ahead of it gets a perceived velocity above the actual reading, and one released behind it a lower one. Work it through and a release half a foot ahead of the 2026 four-seam average of 6.5 feet shrinks the ball's trip from 54 feet to 53.5, about 1% shorter.",
     "The 2026 MLB average on four-seamers was 6.5 feet, the same as 2025. Across all pitch types it was 6.4."
   ],
   "sources": [

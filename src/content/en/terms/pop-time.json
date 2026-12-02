@@ -4,7 +4,7 @@
   "summary": "How long it takes a catcher, on a steal attempt, to get the ball from his mitt to the base.",
   "easy": [
     "It runs from the pop of the pitch hitting the mitt to the moment the throw reaches (or would reach) the middle of second base. Shorter is better.",
-    "A strong arm alone won't do it. Footwork coming up out of the crouch, the transfer from glove to hand, and throw speed all add up."
+    "Pop time is three pieces added together: coming up out of the crouch and setting the feet, getting the ball out of the mitt and into the throwing hand, and the flight of the throw. A strong arm only shortens the last one."
   ],
   "scale": {
     "avg": "2026 MLB leaderboard average 1.94",
@@ -15,9 +15,9 @@
     "note": "In seconds. Throws on stolen-base attempts of second, distribution from the 2026 Savant leaderboard (94 catchers with 5+ attempts)."
   },
   "deep": [
-    "If a throw is caught in front of or beyond the middle of the bag, Statcast uses the ball's speed to project when it would have reached the center. That keeps throws of different lengths comparable.",
+    "The clock stops when the throw reaches the middle of the bag, not when the fielder catches it. Whether the shortstop takes it in front of the base or behind it, Statcast uses the throw's speed to work out the time to the center, so where the fielder stands doesn't change the catcher's number.",
     "The Savant leaderboard shows a 2026 average of 1.94 seconds on attempts at second, while its explainer text says the MLB average is 2.0. Exchange time and throw speed are listed separately too.",
-    "A good pop time doesn't stop every steal. The runner's speed, the throw's accuracy and how quickly the pitcher gets the ball to the plate all decide the outcome."
+    "Stopping the running game isn't up to the catcher alone. If the pitcher is slow to the plate, the runner is most of the way to second by the time the catcher has the ball, so steals allowed reflect both of them."
   ],
   "sources": [
     { "t": "MLB.com Glossary · Pop Time", "u": "https://www.mlb.com/glossary/statcast/pop-time" },

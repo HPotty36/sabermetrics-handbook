@@ -1,6 +1,7 @@
 ---
 // FanGraphs의 투구 모델 셋(Stuff+, Location+, Pitching+)이 무엇을 보는지 한 표로. 그 용어의 열이 빨간색이다.
 // 입력값은 FanGraphs Library의 Stuff+·Location+·Pitching+ 입문서에 적힌 것만 쓴다.
+// axis differential은 회전만으로 예상한 움직임과 실제 움직임의 차이다(주 패스트볼과의 회전축 차이가 아니다, 2026-12-02에 고쳤다).
 import type { Lang } from '../../lib/i18n.ts';
 
 export type Model = 'stuff' | 'location' | 'pitching';
@@ -12,13 +13,13 @@ interface Props {
 const { lang, model } = Astro.props;
 const rows = {
   ko: [
-    { t: '공의 물리 특성', s: ['구속, 무브먼트, 회전수, 릴리스 포인트,', '주 패스트볼과의 차이, 회전축 차이'], on: ['stuff', 'pitching'] },
+    { t: '공의 물리 특성', s: ['구속, 무브먼트, 회전수, 릴리스 포인트,', '주 패스트볼과의 구속·무브먼트 차이,', '회전만으로 예상한 무브먼트와 실제의 차이'], on: ['stuff', 'pitching'] },
     { t: '공이 들어간 위치', s: ['볼카운트와 구종에 맞춰 평가'], on: ['location', 'pitching'] },
     { t: '볼카운트', on: ['location', 'pitching'] },
     { t: '타자의 좌우', on: ['pitching'] },
   ],
   en: [
-    { t: 'Physical traits', s: ['velocity, movement, spin, release point,', 'gaps from the main fastball and spin axis'], on: ['stuff', 'pitching'] },
+    { t: 'Physical traits', s: ['velocity, movement, spin, release point,', 'gaps from the main fastball, and how far', 'movement strays from what spin predicts'], on: ['stuff', 'pitching'] },
     { t: 'Where it was thrown', s: ['judged for the count and pitch type'], on: ['location', 'pitching'] },
     { t: 'Count', on: ['location', 'pitching'] },
     { t: 'Batter handedness', on: ['pitching'] },

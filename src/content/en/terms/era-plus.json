@@ -1,6 +1,6 @@
 {
   "name": "Adjusted ERA",
-  "aliases": ["ERA plus", "ERA-", "adjusted earned run average"],
+  "aliases": ["ERA plus", "ERA-", "adjusted earned run average", "era minus"],
   "summary": "ERA rescaled for league average and ballpark so that 100 is average. Higher is better.",
   "easy": [
     "A 3.50 ERA is excellent in a high-scoring season and merely fine in a low-scoring one. Whether a pitcher's home park favors hitters or pitchers moves the number too.",

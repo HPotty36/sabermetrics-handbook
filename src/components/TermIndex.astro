@@ -21,12 +21,14 @@ const cats = [ALL_CATS, ...CATS] as const;
 ---
 <div data-term-index data-empty={s.filterEmpty}>
   <div class="filters">
-    <p class="toggles" role="group" aria-label={s.level}><span class="toggles-label">{s.level}</span>{levelFilters.map((l) => (
-      <button type="button" data-level={l} aria-pressed={l === 0 ? 'true' : 'false'}>{l ? s.levels[l] : s.all}</button>
-    ))}</p>
-    <p class="toggles" role="group" aria-label={s.category}><span class="toggles-label">{s.category}</span>{cats.map((c) => (
-      <button type="button" data-cat={c} aria-pressed={c === ALL_CATS ? 'true' : 'false'}>{c === ALL_CATS ? s.all : s.cats[c]}</button>
-    ))}</p>
+    {/* 이름은 왼쪽 칸, 고르기는 오른쪽 칸(.toggles-opts). 고르기가 줄을 넘어가도 고르기끼리 맞춘다.
+        글자는 .tg에 넣는다. 폰에서 단추를 44px로 키워도 실밥 밑줄은 글자 폭에만 긋는다(global.css). */}
+    <p class="toggles" role="group" aria-label={s.level}><span class="toggles-label">{s.level}</span><span class="toggles-opts">{levelFilters.map((l) => (
+      <button type="button" data-level={l} aria-pressed={l === 0 ? 'true' : 'false'}><span class="tg">{l ? s.levels[l] : s.all}</span></button>
+    ))}</span></p>
+    <p class="toggles" role="group" aria-label={s.category}><span class="toggles-label">{s.category}</span><span class="toggles-opts">{cats.map((c) => (
+      <button type="button" data-cat={c} aria-pressed={c === ALL_CATS ? 'true' : 'false'}><span class="tg">{c === ALL_CATS ? s.all : s.cats[c]}</span></button>
+    ))}</span></p>
   </div>
   <ul class="rows toc">{levels.map((l) => (
     <>

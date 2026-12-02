@@ -2,7 +2,7 @@
 // - 넓은 화면: 왼쪽 단 입력란에 검색어를 넣으면 본문 자리에 맞는 용어가 나온다. 지우면 보던 자리로 돌아간다.
 // - 폰: 아래쪽 알약의 찾기 단추를 누르면 알약이 입력란과 닫기 단추로 바뀌고(iOS 26처럼 아래쪽), 용어 목록이 그 위로 화면을 덮는다.
 //   검색어를 넣으면 목록을 거른다. 키보드가 올라오면 입력란도 키보드 위로 올린다.
-import { ALL_CATS, search, type SearchEntry } from '../lib/search.ts';
+import { ALL_CATS, norm, search, type SearchEntry } from '../lib/search.ts';
 
 const entries: SearchEntry[] = JSON.parse(document.getElementById('search-index')!.textContent!);
 const input = document.getElementById('q') as HTMLInputElement;
@@ -11,6 +11,13 @@ const list = results.querySelector<HTMLUListElement>('.hits')!;
 const rows = new Map(Array.from(list.querySelectorAll<HTMLLIElement>('li[data-id]'), (li) => [li.dataset.id!, li]));
 const empty = results.querySelector<HTMLElement>('.empty')!;
 const status = results.querySelector<HTMLElement>('[role="status"]')!;
+// 찾기 화면을 여는 단추(아래쪽 알약). 닫으면 초점을 여기로 돌려준다.
+const openButtons = Array.from(document.querySelectorAll<HTMLElement>('[data-open-search]'));
+// 찾기 화면이 열린 동안 그 뒤에 있는 것(본문, 메뉴, 설정, 아래쪽 알약). 키보드와 스크린 리더가 닿지 않게 inert로 둔다.
+const behind = Array.from(document.querySelectorAll<HTMLElement>('[data-skip], .rail-nav, .prefs, .main, .dock'));
+/** 폰 레이아웃인지(찾기 화면이 있는 쪽). 넓은 화면은 왼쪽 단의 입력란을 쓴다. */
+const narrowQuery = matchMedia('(max-width:1023px)');
+const wide = () => !narrowQuery.matches;
 
 const find = (q: string) => search(entries, { q, level: 0, cat: ALL_CATS });
 
@@ -63,11 +70,13 @@ let scrollBefore = 0;
 
 function render(composing = false) {
   const q = input.value.trim();
+  // 구두점만 있으면(‘-’, ‘|’) 검색어가 없는 것과 같다. 넓은 화면에서 본문을 용어 전체 목록으로 바꾸지 않는다.
+  const hasQuery = Boolean(norm(q));
   const found = find(q);
   // 한글을 조합하는 중(‘ㅂ’)에는 맞는 게 없다는 말이 깜박이지 않게 앞의 결과를 그대로 둔다.
-  if (composing && q && found.length === 0) return;
+  if (composing && hasQuery && found.length === 0) return;
 
-  const show = open || Boolean(q);
+  const show = open || hasQuery;
   if (show !== shown) {
     shown = show;
     results.hidden = !show;
@@ -103,14 +112,36 @@ function syncKeyboard() {
 viewport?.addEventListener('resize', syncKeyboard);
 viewport?.addEventListener('scroll', syncKeyboard);
 
-function openSheet() {
+// 찾기 화면이 열린 동안: 뒤의 페이지는 inert, 여는 단추는 aria-expanded. 넓은 화면에는 찾기 화면이 없으므로 풀어 둔다
+// (폰에서 열고 태블릿을 돌린 경우).
+function syncSheet() {
+  const covered = open && !wide();
+  for (const el of behind) el.inert = covered;
+  for (const b of openButtons) b.setAttribute('aria-expanded', String(open));
+}
+narrowQuery.addEventListener('change', syncSheet);
+
+// 닫을 때 초점을 돌려줄 곳. 단추로 열었으면 그 단추, ‘/’로 열었으면 그때 초점이 있던 곳이다.
+let returnTo: HTMLElement | null = null;
+// 마지막 조작이 키보드로 옮겨 다니기였는지. 닫은 뒤 돌려준 초점의 테두리는 그때만 보인다
+// (손가락으로 ×를 누르거나 시스템 뒤로로 닫은 뒤 단추에 테두리가 남지 않게). 글자를 치는 것은 세지 않는다(폰의 화면 키보드).
+let byKeyboard = false;
+document.addEventListener('keydown', (e) => {
+  if (/^(Tab|Escape|Enter| |Arrow\w+)$/.test(e.key)) byKeyboard = true;
+}, true);
+document.addEventListener('pointerdown', () => (byKeyboard = false), true);
+
+function openSheet(from?: HTMLElement | null) {
   // 시스템 뒤로(안드로이드 단추·제스처)가 페이지를 떠나지 않고 이 화면을 닫도록 기록에 한 칸을 넣는다.
   if (!open && !(history.state as { shSearch?: boolean } | null)?.shSearch) {
     history.pushState({ ...(history.state ?? {}), shSearch: true, shN: nextSeq() }, '');
     arrive();
   }
+  const active = document.activeElement;
+  returnTo = from ?? (active instanceof HTMLElement && active !== document.body && active !== input ? active : null);
   open = true;
   document.body.toggleAttribute('data-search-open', true);
+  syncSheet();
   // iOS는 누른 순간에 바로 focus해야 키보드가 올라온다.
   input.focus();
   render();
@@ -125,15 +156,21 @@ function close() {
 }
 
 function shut() {
+  const wasOpen = open;
   input.value = '';
   open = false;
   document.body.toggleAttribute('data-search-open', false);
+  syncSheet();
   input.blur();
   render();
   syncKeyboard();
+  // 초점을 연 단추로 돌려준다. 다시 연 화면(뒤로 와서 새로 읽은 페이지)은 연 단추가 없으니 찾기 단추로.
+  const to = returnTo?.isConnected ? returnTo : openButtons[0];
+  returnTo = null;
+  if (wasOpen && !wide() && to) to.focus({ preventScroll: true, focusVisible: byKeyboard } as FocusOptions);
 }
 
-document.querySelectorAll('[data-open-search]').forEach((b) => b.addEventListener('click', openSheet));
+openButtons.forEach((b) => b.addEventListener('click', () => openSheet(b)));
 document.querySelectorAll('[data-close-search]').forEach((b) => b.addEventListener('click', close));
 
 // 검색 화면의 기록 칸에 검색어를 적어 둔다. 다른 페이지에 갔다가 뒤로 와서 화면을 다시 열 때 쓴다.
@@ -142,6 +179,8 @@ document.querySelectorAll('[data-close-search]').forEach((b) => b.addEventListen
 let saveTimer = 0;
 function saveQuery() {
   clearTimeout(saveTimer);
+  saveTimer = 0;
+  removeEventListener('beforeunload', flushQuery);
   if (!open || !(history.state as SheetState | null)?.shSearch) return;
   try {
     history.replaceState({ ...history.state, q: input.value }, '');
@@ -150,6 +189,9 @@ function saveQuery() {
 const saveLater = () => {
   clearTimeout(saveTimer);
   saveTimer = window.setTimeout(saveQuery, 400);
+  // 새로 고침은 pagehide 때 적은 것이 남지 않아서(Chromium은 그때 바뀐 기록 칸을 버린다) 떠나기 직전에 적는다.
+  // 기다리는 동안에만 붙인다(beforeunload가 늘 붙어 있으면 뒤로 가기 저장본에 들지 못하는 브라우저가 있다).
+  addEventListener('beforeunload', flushQuery);
 };
 input.addEventListener('input', (e) => {
   render((e as InputEvent).isComposing);
@@ -158,32 +200,52 @@ input.addEventListener('input', (e) => {
 input.addEventListener('compositionend', () => render());
 // 결과를 눌러 다른 페이지로 갈 때는 기다리지 않고 바로 적는다.
 results.addEventListener('click', saveQuery);
+// 기다리는 중에 페이지를 떠나거나 숨기면(새로 고침, 탭 바꾸기. iOS는 뒤에 둔 탭을 버렸다가 새로 읽는다) 그때 적는다.
+function flushQuery() {
+  if (saveTimer) saveQuery();
+}
+window.addEventListener('pagehide', flushQuery);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushQuery();
+});
 
 input.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && !e.isComposing) {
+  if (e.isComposing) return;
+  if (e.key === 'Enter') {
     const first = find(input.value)[0];
-    if (input.value.trim() && first) {
+    if (norm(input.value) && first) {
       saveQuery();
       input.blur();
       location.href = first.href;
     }
-  } else if (e.key === 'Escape') {
+  } else if (e.key === 'Escape' && !open) {
+    // 넓은 화면: 검색어를 지우고 보던 자리로 돌아간다. 초점은 입력란에 둔다.
+    e.preventDefault();
+    input.value = '';
+    render();
+  }
+});
+
+// 찾기 화면이 열려 있으면 Esc는 어디서 눌러도 닫는다(결과로 옮긴 초점, 뒤로 와서 다시 연 화면).
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && open && !e.isComposing && !e.defaultPrevented) {
+    e.preventDefault();
     close();
   }
 });
 
-// 넓은 화면에서 ‘/’를 누르면 검색창으로 간다.
+// ‘/’를 누르면 찾기로 간다. 넓은 화면은 왼쪽 단의 입력란, 폰 레이아웃은 찾기 화면을 연다(입력란이 숨어 있다).
 document.addEventListener('keydown', (e) => {
   const t = e.target as HTMLElement;
   if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
   e.preventDefault();
-  input.focus();
+  if (wide() || open) input.focus();
+  else openSheet();
 });
 
 // 기록 칸이 ‘검색 화면’인데 화면이 닫혀 있으면 다시 연다(뒤로 와서 페이지를 새로 읽었을 때, 앞으로 가기로 그 칸에 들어왔을 때).
 // 넓은 화면에는 그 화면이 없으므로(폰에서 열고 태블릿을 돌린 경우) 그 칸을 온 쪽으로 건너뛴다. 그대로 두면 뒤로를 한 번 더 눌러야 했다.
 // 예전에는 늘 뒤로 건너뛰어서, 앞으로 가기로 들어오면 다시 뒤로 튕겨 그 칸 너머로 앞으로 갈 수 없었다.
-const wide = () => !matchMedia('(max-width:1023px)').matches;
 function skip(dir: -1 | 0 | 1) {
   // 앞쪽에 칸이 없으면(Navigation API로 알 수 있을 때) 앞으로 가도 제자리이므로 온 곳으로 돌아간다.
   const canForward = (window as { navigation?: { canGoForward?: boolean } }).navigation?.canGoForward;
@@ -198,8 +260,10 @@ function reopen(st: SheetState, dir: Dir) {
   }
   // 키보드는 올리지 않는다(누른 순간이 아니면 iOS는 focus로 키보드를 올리지 않고, 결과 목록이 먼저 보이는 게 낫다).
   input.value = st.q ?? '';
+  returnTo = null;
   open = true;
   document.body.toggleAttribute('data-search-open', true);
+  syncSheet();
   render();
   syncKeyboard();
 }

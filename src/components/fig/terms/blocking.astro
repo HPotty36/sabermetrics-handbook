@@ -1,5 +1,7 @@
 ---
-// 블로킹: 땅에 꽂히는 공마다 폭투·포일이 될 확률을 매기고, 막아 낸 만큼(또는 빠뜨린 만큼) 기대치와의 차이를 센다.
+// 블로킹: 포수에게 오는 공마다 폭투·포일이 될 확률을 매기고, 막아 낸 만큼(또는 빠뜨린 만큼) 기대치와의 차이를 센다.
+// 존 바로 아래로 온 쉬운 공(빠질 확률 3%, Savant 기준으로 막을 확률 95% 초과라 ‘쉬운 공’)과 옆으로 크게 튄 어려운 공(60%).
+// 예전 그림은 빠질 확률 10%인 공을 ‘쉬운 공’이라 했지만, 그 공은 Savant 분류로 ‘보통’(막을 확률 85~95%)이다.
 import { n } from '../../../lib/fig.ts';
 import type { Lang } from '../../../lib/i18n.ts';
 import Fig from '../Fig.astro';
@@ -10,24 +12,24 @@ const cx = 180;
 const top = 22;
 const bottom = top + 22 * S;
 const ground = bottom + 18 * S;
-const A = [cx - 4 * S, ground - 6];
+const A = [cx - 3 * S, bottom + 5 * S];
 const B = [cx + 15 * S, ground - 6];
 const ko = {
-  alt: '포수 앞 땅에 꽂히는 가상의 두 공. 빠질 확률 10%인 공은 막으면 +0.10, 빠뜨리면 −0.90. 빠질 확률 60%인 공은 막으면 +0.60, 빠뜨리면 −0.40.',
-  caption: '포수 뒤에서 본 가상의 두 공. 퍼센트는 그 공이 폭투나 포일이 될 확률이다(가상의 예). 막으면 그 확률만큼 더하고, 빠뜨리면 1에서 그 확률을 뺀 만큼 뺀다. 그래서 홈 바로 앞에 떨어진 쉬운 공을 빠뜨리면 크게 깎이고, 멀리 옆으로 튄 어려운 공은 막으면 크게 얹힌다. 막아 낸 공 1개가 0.25점이다.',
+  alt: '포수 뒤에서 본 가상의 두 공. 존 바로 아래로 온 공은 빠질 확률 3%라 막으면 +0.03, 빠뜨리면 −0.97. 옆으로 크게 빠져 땅에 튄 공은 빠질 확률 60%라 막으면 +0.60, 빠뜨리면 −0.40.',
+  caption: '포수 뒤에서 본 가상의 두 공. 퍼센트는 그 공이 폭투나 포일이 될 확률이다(가상의 예). 막으면 그 확률만큼 얻고 빠뜨리면 막을 확률만큼 잃으니, 어느 공이든 막았을 때와 빠뜨렸을 때의 차이는 꼭 1개(0.25점)다. Savant는 막을 확률이 95%를 넘는 공을 ‘쉬운 공’으로 나눈다.',
   zone: '스트라이크 존', plate: '홈플레이트',
-  a: '빠질 확률 10%', b: '빠질 확률 60%', block: '막으면', miss: '빠뜨리면',
+  a: '빠질 확률 3%', b: '빠질 확률 60%', block: '막으면', miss: '빠뜨리면',
 };
 const en: typeof ko = {
-  alt: 'Two hypothetical pitches in the dirt. A pitch with a 10% chance of getting by is +0.10 if blocked and −0.90 if missed; a 60% pitch is +0.60 blocked and −0.40 missed.',
-  caption: 'Two made-up pitches seen from behind the catcher. Each percentage is the chance that the pitch becomes a wild pitch or passed ball (made up). A block adds that chance; a miss subtracts one minus that chance. So missing an easy one that lands just in front of the plate costs a lot, and blocking a hard one that kicks far to the side earns a lot. One block above average is worth 0.25 runs.',
+  alt: 'Two hypothetical pitches seen from behind the catcher. One just below the zone has a 3% chance of getting by: +0.03 if blocked, −0.97 if missed. One that bounces well wide has a 60% chance: +0.60 blocked, −0.40 missed.',
+  caption: 'Two made-up pitches seen from behind the catcher. Each percentage is the chance that the pitch becomes a wild pitch or passed ball (made up). A block earns that chance and a miss costs the chance of blocking it, so on any pitch the gap between blocking and missing is exactly one block (0.25 runs). Savant classes pitches with over a 95% chance of being blocked as easy.',
   zone: 'Strike zone', plate: 'Home plate',
-  a: '10% to get by', b: '60% to get by', block: 'Blocked', miss: 'Missed',
+  a: '3% to get by', b: '60% to get by', block: 'Blocked', miss: 'Missed',
 };
 const L = lang === 'ko' ? ko : en;
 const rows = (x: number, y: number, anchor: 'start' | 'end', head: string, plus: string, minus: string, redMinus: boolean) => ({ x, y, anchor, head, plus, minus, redMinus });
 const labels = [
-  rows(A[0] - 14, A[1] - 44, 'end', L.a, '+0.10', '−0.90', true),
+  rows(cx - 8.5 * S - 12, A[1] - 18, 'end', L.a, '+0.03', '−0.97', true),
   rows(B[0] + 14, B[1] - 44, 'start', L.b, '+0.60', '−0.40', false),
 ];
 ---

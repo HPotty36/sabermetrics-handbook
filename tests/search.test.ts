@@ -27,10 +27,31 @@ test('norm은 구두점만 있으면 빈 문자열이고, 두 번 해도 같다'
   assert.equal(norm('.-'), '');
   assert.equal(norm('a.-'), 'a-');
   // 글자 몇 개와 구두점으로 만들 수 있는 짧은 문자열 전부
-  const chars = ['a', '-', '.', ' ', '(', '%', '+'];
+  const chars = ['a', '-', '−', '—', '.', ' ', '(', '%', '+'];
   let strs = [''];
   for (let n = 0; n < 4; n++) strs = [...strs, ...strs.filter((s) => s.length === n).flatMap((s) => chars.map((c) => s + c))];
   for (const s of strs) assert.equal(norm(norm(s)), norm(s), JSON.stringify(s));
+});
+
+test('norm은 빼기 기호(−)와 대시(–, —)를 -와 같게 본다', () => {
+  assert.equal(norm('ERA−'), 'era-');
+  assert.equal(norm('K–BB%'), 'kbb%');
+  assert.equal(norm('K—BB%'), 'kbb%');
+  assert.equal(norm('삼진 비율 − 볼넷 비율'), '삼진비율볼넷비율');
+  assert.equal(norm('−'), '');
+  assert.equal(norm(' — '), '');
+});
+
+test('이름에 빼기 기호(−)가 있어도 하이픈이나 띄어쓰기로 찾는다', () => {
+  const kbb = toSearchEntry({ id: 'k-bb', searchNames: ['K-BB%', '삼진 비율 − 볼넷 비율'], level: 2, cats: ['투구'], summary: '' }, '/terms/k-bb/');
+  const kpct = toSearchEntry({ id: 'k-pct', searchNames: ['K%', '삼진 비율'], level: 1, cats: ['투구'], summary: '' }, '/terms/k-pct/');
+  const first = (q: string) => search([kpct, kbb], { q, level: 0, cat: ALL_CATS })[0]?.id;
+  assert.equal(first('삼진 비율 − 볼넷 비율'), 'k-bb');
+  assert.equal(first('삼진 비율 - 볼넷 비율'), 'k-bb');
+  assert.equal(first('삼진비율볼넷'), 'k-bb');
+  // 낱말도 −에서 나눈다: ‘율볼’은 두 낱말에 걸쳐서만 맞는다.
+  assert.ok(!kbb.words.includes('−'));
+  assert.deepEqual(kbb.words.split('|').sort(), ['k', 'bb%', '삼진', '비율', '볼넷'].sort());
 });
 
 test('검색어가 없으면 들어온 순서를 그대로 둔다', () => {
@@ -139,4 +160,38 @@ test('실제 용어 64개가 제 정식 이름으로 찾으면 맨 앞에 온다
       .map((q) => `${id}: ‘${q}’ → ${search(all, { q, level: 0, cat: ALL_CATS })[0]?.id}`),
   );
   assert.deepEqual(wrong, []);
+});
+
+test('한 낱말 안에 든 것만 있어도 오타 후보를 그 뒤에 더한다', () => {
+  const more = [
+    { id: 'csw', searchNames: ['CSW%', 'Called Strikes + Whiffs'], level: 3, cats: ['투구'], summary: '' },
+    { id: 'whiff', searchNames: ['Whiff%', 'Whiff Rate'], level: 2, cats: ['투구'], summary: '' },
+    { id: 'fip', searchNames: ['FIP'], level: 2, cats: ['투구'], summary: '' },
+    { id: 'babip', searchNames: ['BABIP'], level: 1, cats: ['타격'], summary: '' },
+  ].map((t) => toSearchEntry(t, `/terms/${t.id}/`));
+  const all = (q: string) => search(more, { q, level: 0, cat: ALL_CATS }).map((e) => e.id);
+  // ‘whiffs’는 CSW%의 영어 이름 한 낱말이고, Whiff%와는 한 글자 다르다.
+  assert.deepEqual(all('whiffs'), ['csw', 'whiff']);
+  // 한 낱말 안에 든 것(BABIP)이 오타 후보(FIP)보다 앞이다.
+  assert.deepEqual(all('bip'), ['babip', 'fip']);
+});
+
+test('순위와 레벨이 같으면 짧은 이름에 맞은 용어가 앞이다', () => {
+  const more = [
+    { id: 'ops', searchNames: ['OPS', 'On-base Plus Slugging'], level: 1, cats: ['타격'], summary: '' },
+    { id: 'obp', searchNames: ['OBP', 'On-base Percentage'], searchAliases: ['on-base average'], level: 1, cats: ['타격'], summary: '' },
+    { id: 'whip', searchNames: ['WHIP', 'Walks and Hits per Inning Pitched'], level: 1, cats: ['투구'], summary: '' },
+    { id: 'bb-pct', searchNames: ['BB%', 'Walk Rate'], level: 1, cats: ['타격', '투구'], summary: '' },
+    { id: 'k-bb', searchNames: ['K-BB%', 'Strikeout Rate Minus Walk Rate'], level: 2, cats: ['투구'], summary: '' },
+  ].map((t) => toSearchEntry(t, `/terms/${t.id}/`));
+  const all = (q: string) => search(more, { q, level: 0, cat: ALL_CATS }).map((e) => e.id);
+  assert.deepEqual(all('walk'), ['bb-pct', 'whip', 'k-bb']);
+  assert.deepEqual(all('on base'), ['obp', 'ops']);
+  assert.deepEqual(all('on-base'), ['obp', 'ops']);
+  // 레벨이 먼저다: 이름이 더 짧아도 레벨이 높으면 뒤다.
+  const lv = [
+    { id: 'long', searchNames: ['Abc Defghijk'], level: 1, cats: ['타격'], summary: '' },
+    { id: 'short', searchNames: ['Abcd'], level: 2, cats: ['타격'], summary: '' },
+  ].map((t) => toSearchEntry(t, `/terms/${t.id}/`));
+  assert.deepEqual(search(lv, { q: 'abc', level: 0, cat: ALL_CATS }).map((e) => e.id), ['long', 'short']);
 });

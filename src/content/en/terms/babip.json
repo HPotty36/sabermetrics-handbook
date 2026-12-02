@@ -2,7 +2,7 @@
   "name": "Batting Average on Balls In Play",
   "summary": "The rate at which balls hit into fair territory, home runs aside, become hits.",
   "easy": [
-    "Some days a hitter squares one up and it goes straight to the shortstop. Other days a jam shot drops in between the second baseman and the right fielder. Luck and defense play a big part in whether a ball in play turns into a hit.",
+    "Say a made-up hitter puts 60 balls in play in a month and 18 fall for hits: a .300 BABIP. Two more getting between fielders would make it .333. Whether a ball finds a gap isn't up to the hitter alone; how much ground the defense covers and plain luck have a big say.",
     "BABIP isolates that piece. If a hitter's BABIP is way above where it normally sits, the likelier story is that his balls have been finding holes, not that he suddenly got better."
   ],
   "scale": {
@@ -42,6 +42,7 @@
     { "t": "FanGraphs · Guts (league averages)", "u": "https://www.fangraphs.com/guts.aspx?type=cn" },
     { "t": "Baseball-Reference · 2026 MLB batting (league averages)", "u": "https://www.baseball-reference.com/leagues/majors/2026-standard-batting.shtml" },
     { "t": "Baseball-Reference \u00b7 2026 KBO league totals", "u": "https://www.baseball-reference.com/register/league.cgi?id=163dcec5" },
-    { "t": "KBO Record Room \u00b7 team stats", "u": "https://www.koreabaseball.com/Record/Team/Hitter/Basic1.aspx" }
+    { "t": "KBO Record Room \u00b7 team stats", "u": "https://www.koreabaseball.com/Record/Team/Hitter/Basic1.aspx" },
+    { "t": "Baseball Savant \u00b7 2026 custom leaderboard (qualified hitters, barrels and BABIP)", "u": "https://baseballsavant.mlb.com/leaderboard/custom?year=2026&type=batter&min=q&selections=pa,barrel_batted_rate,babip" }
   ]
 }
