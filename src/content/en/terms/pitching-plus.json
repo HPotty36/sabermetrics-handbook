@@ -7,7 +7,7 @@
     "Batter handedness goes in too, since the same pitch plays differently against lefties and righties."
   ],
   "scale": {
-    "avg": "Average 100",
+    "avg": "Average 100 (by definition)",
     "marks": [
       { "v": 95, "t": "Starters −1 SD" },
       { "v": 105, "t": "Starters +1 SD" }

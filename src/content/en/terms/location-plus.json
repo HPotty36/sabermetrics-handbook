@@ -7,7 +7,7 @@
     "It ignores how hard the pitch is thrown or how much it moves; that's Stuff+'s job. Looking at the two separately shows who wins with stuff and who wins with command."
   ],
   "scale": {
-    "avg": "Average 100",
+    "avg": "Average 100 (by definition)",
     "marks": [
       { "v": 97, "t": "Starters −1 SD" },
       { "v": 103, "t": "Starters +1 SD" }
