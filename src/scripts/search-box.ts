@@ -21,7 +21,8 @@ const wide = () => !narrowQuery.matches;
 
 const find = (q: string) => search(entries, { q, level: 0, cat: ALL_CATS });
 
-type SheetState = { shSearch?: boolean; q?: string; shN?: number };
+// shLeft: 이 찾기 화면 칸에서 결과를 눌러 다른 페이지로 간 적이 있다. 그래야 이 칸 뒤에 칸이 있다(Navigation API가 없을 때 앞으로 건너뛸지 가른다).
+type SheetState = { shSearch?: boolean; q?: string; shN?: number; shLeft?: boolean };
 
 // 기록 칸의 차례. 칸마다 처음 생길 때 번호(sessionStorage의 다음 번호)를 붙이고, 마지막으로 있던 칸의 번호를 적어 둔다.
 // 넓은 화면에서 찾기 화면 칸에 들어왔을 때 뒤로 왔는지 앞으로 왔는지 가르는 데 쓴다(그 칸을 온 쪽으로 건너뛴다).
@@ -199,7 +200,18 @@ input.addEventListener('input', (e) => {
 });
 input.addEventListener('compositionend', () => render());
 // 결과를 눌러 다른 페이지로 갈 때는 기다리지 않고 바로 적는다.
-results.addEventListener('click', saveQuery);
+// 결과를 눌러 떠날 때는 검색어와 함께 ‘떠났다’(shLeft)를 적는다.
+function leaveSheet() {
+  saveQuery();
+  if (!(history.state as SheetState | null)?.shSearch) return;
+  try {
+    history.replaceState({ ...history.state, shLeft: true }, '');
+  } catch {}
+}
+results.addEventListener('click', (e) => {
+  if ((e.target as Element).closest('a[href]')) leaveSheet();
+  else saveQuery();
+});
 // 기다리는 중에 페이지를 떠나거나 숨기면(새로 고침, 탭 바꾸기. iOS는 뒤에 둔 탭을 버렸다가 새로 읽는다) 그때 적는다.
 function flushQuery() {
   if (saveTimer) saveQuery();
@@ -214,7 +226,7 @@ input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     const first = find(input.value)[0];
     if (norm(input.value) && first) {
-      saveQuery();
+      leaveSheet();
       input.blur();
       location.href = first.href;
     }
@@ -247,9 +259,12 @@ document.addEventListener('keydown', (e) => {
 // 넓은 화면에는 그 화면이 없으므로(폰에서 열고 태블릿을 돌린 경우) 그 칸을 온 쪽으로 건너뛴다. 그대로 두면 뒤로를 한 번 더 눌러야 했다.
 // 예전에는 늘 뒤로 건너뛰어서, 앞으로 가기로 들어오면 다시 뒤로 튕겨 그 칸 너머로 앞으로 갈 수 없었다.
 function skip(dir: -1 | 0 | 1) {
-  // 앞쪽에 칸이 없으면(Navigation API로 알 수 있을 때) 앞으로 가도 제자리이므로 온 곳으로 돌아간다.
+  // 앞쪽에 칸이 없으면 앞으로 가도 제자리라 아무것도 안 보이는 칸에 남는다. 그때는 온 곳으로 돌아간다.
+  // 앞쪽 칸이 있는지는 Navigation API로 알고, 없는 브라우저(Safari·Firefox 일부)에서는 이 칸에서 결과를 눌러 떠난 적이 있는지(shLeft)로 안다.
+  // 이 칸 뒤의 칸은 결과를 눌러 갈 때만 생긴다(닫기와 시스템 뒤로는 앞 칸으로 돌아갈 뿐이다).
   const canForward = (window as { navigation?: { canGoForward?: boolean } }).navigation?.canGoForward;
-  if (dir > 0 && canForward !== false) history.forward();
+  const ahead = canForward ?? Boolean((history.state as SheetState | null)?.shLeft);
+  if (dir > 0 && ahead) history.forward();
   else history.back();
 }
 function reopen(st: SheetState, dir: Dir) {
@@ -288,5 +303,7 @@ window.addEventListener('pageshow', (e) => {
 // 기록 칸은 아직 ‘검색 화면’이다. 떠날 때처럼 화면을 다시 연다.
 const back = history.state as SheetState | null;
 const dir = arrive();
-if (back?.shSearch) reopen(back, dir);
+// 처음 읽은 칸이 이미 있던 칸(dir === null: 이 칸을 새로 고쳤거나, 사이트 밖에서 돌아왔다)이면, 넓은 화면에서는 뒤로 건너뛴다.
+// 두 번 알릴 일이 없는 첫 읽기라서 그렇다. popstate와 pageshow에서는 null을 ‘이미 처리함’으로 보고 그대로 둔다.
+if (back?.shSearch) reopen(back, dir ?? -1);
 else render();

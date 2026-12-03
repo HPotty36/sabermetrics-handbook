@@ -3,20 +3,20 @@
   "aliases": ["stuff"],
   "summary": "Grades a pitch on its physical traits alone, leaving out where it was thrown. An average pitch scores 100.",
   "easy": [
-    "It puts a number on what scouts mean when they say a pitcher has good stuff. Two fastballs thrown equally hard can score very differently depending on their movement, release point and how they differ from the pitcher's main fastball. The model is scaled so that 10 points is one standard deviation for a single pitch, but the spread changes once pitches are pooled into a pitcher's season: in the 2023 primer, starters' Stuff+ had a standard deviation of about 12, so a starter at 120 sits about 1.6 standard deviations above average.",
+    "It puts a number on what scouts mean when they say a pitcher has good stuff. Two fastballs thrown equally hard can score very differently depending on their movement, release point and how they differ from the pitcher's main fastball. Average is 100. FanGraphs' primer says the model was designed so that 10 points is one standard deviation, but the Stuff+ spreads reported in the same article are wider: starters' Stuff+ had a standard deviation of 12.16 in 2023, so a starter at 120 sits about 1.6 standard deviations above average.",
     "Two companion scores go with it. Location+ grades command, and Pitching+ is a separate model that takes the pitch's traits, location, count and the batter's handedness all at once."
   ],
   "scale": {
-    "avg": "Average 100",
+    "avg": "Average 100 (by definition)",
     "marks": [
       { "v": 88, "t": "Starters −1 SD" },
       { "v": 112, "t": "Starters +1 SD" }
     ],
-    "note": "Bands use the pitcher-level standard deviations in FanGraphs' 2023 primer: 12.16 for starters, and a wider 17.02 for relievers. For a single pitch, 10 points is one standard deviation."
+    "note": "Bands use the pitcher-level standard deviations in FanGraphs' 2023 primer: 12.16 for starters, and a wider 17.02 for relievers. These are wider than the '10 points = 1 SD' the model was designed around, so the bands use them instead."
   },
   "deep": [
     "Eno Sarris and Max Bay developed the model from earlier research, and FanGraphs publishes it. Its inputs are release point, velocity, vertical and horizontal movement, spin rate, the gaps in velocity and movement from the primary fastball, and axis differential: how far the actual movement strays from what spin alone would predict.",
-    "Grades come out per pitch type, and the types don't share an average. In the primer's single-pitch table, changeups averaged 87.2, sinkers 92.5, four-seamers 99.2 and sliders 110.8, so a 120 is only a bit above average for a slider but two standard deviations up for a changeup.",
+    "Grades come out per pitch type, and the types don't share an average. In the primer's pitch-type table, changeups averaged 87.2, sinkers 92.5, four-seamers 99.2 and sliders 110.8, so a 120 is only a bit above average for a slider but two standard deviations up for a changeup, using that table's changeup standard deviation of 16.4.",
     "Pitching+ is not an average of Stuff+ and Location+. It's its own model, adding location, count and batter handedness to the pitch traits. The scores also become reliable at different speeds. Stuff+ is usable after roughly the first 80 pitches of the year, while Location+ needs about 400 to get as stable. Looking at Stuff+ first when the season opens makes sense."
   ],
   "myth": {

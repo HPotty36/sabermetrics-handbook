@@ -9,7 +9,7 @@
   "scale": {
     "avg": "2026 MLB average 27% (FanGraphs C+SwStr%)",
     "marks": [
-      { "v": 25, "t": "Low" },
+      { "v": 25, "t": "Okay" },
       { "v": 30, "t": "Good" }
     ],
     "note": "Bands Pitcher List's 2019 introduction used to grade a single start (20–25% poor, 25–30% okay, 30–35% good). Relievers are held to a higher bar."

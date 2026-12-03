@@ -126,7 +126,7 @@ export function search(entries: SearchEntry[], { q, level, cat }: SearchQuery): 
   if (nq.length < 3 || found.some(({ r }) => r < 3)) return found.map(({ e }) => e);
   // 이름이 검색어와 같거나 검색어로 시작하는 게 없으면 오타일 수 있다. 이름이 한두 글자만 다른 용어를 가까운 순으로 더한다
   // (‘sierra’ → SIERA, ‘babpi’ → BABIP).
-  // - 한 낱말 안에 든 것(‘bip’ → BABIP, ‘oba’ → wOBA)은 오타 후보보다 앞이다.
+  // - 한 낱말 안에 든 것(‘bip’ → BABIP, ‘tilt’ → 스윙 틸트)은 오타 후보보다 앞이다.
   // - 낱말 사이에 걸쳐서만 맞거나(‘chase rate’의 ‘sera’) 요약에만 맞은 용어는 오타 후보 뒤다.
   // 예전에는 한 낱말 안에 든 것이 있으면 오타 후보를 찾지 않아서, ‘whiffs’가 CSW%의 영어 이름(Called Strikes + Whiffs)에만 맞고
   // 한 글자 다른 Whiff%는 빠졌다.
