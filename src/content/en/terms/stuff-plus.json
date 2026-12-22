@@ -3,7 +3,7 @@
   "aliases": ["stuff"],
   "summary": "Grades a pitch on its physical traits alone, leaving out where it was thrown. An average pitch scores 100.",
   "easy": [
-    "It puts a number on what scouts mean when they say a pitcher has good stuff. Two fastballs thrown equally hard can score very differently depending on their movement, release point and how they differ from the pitcher's main fastball. Average is 100. FanGraphs' primer says the model was designed so that 10 points is one standard deviation, but the Stuff+ spreads reported in the same article are wider: starters' Stuff+ had a standard deviation of 12.16 in 2023, so a starter at 120 sits about 1.6 standard deviations above average.",
+    "It puts a number on what scouts mean when they say a pitcher has good stuff. Two fastballs thrown equally hard can score very differently depending on their movement, release point and how they differ from the pitcher's main fastball. Average is 100. FanGraphs' primer says the model was designed so that 10 points is one standard deviation, but the Stuff+ spreads reported in the same article are wider: starters' Stuff+ had a standard deviation of 12.16 in the 2023 primer, so a starter at 120 sits about 1.6 standard deviations above average.",
     "Two companion scores go with it. Location+ grades command, and Pitching+ is a separate model that takes the pitch's traits, location, count and the batter's handedness all at once."
   ],
   "scale": {

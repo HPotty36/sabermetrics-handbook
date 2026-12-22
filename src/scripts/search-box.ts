@@ -21,8 +21,7 @@ const wide = () => !narrowQuery.matches;
 
 const find = (q: string) => search(entries, { q, level: 0, cat: ALL_CATS });
 
-// shLeft: 이 찾기 화면 칸에서 결과를 눌러 다른 페이지로 간 적이 있다. 그래야 이 칸 뒤에 칸이 있다(Navigation API가 없을 때 앞으로 건너뛸지 가른다).
-type SheetState = { shSearch?: boolean; q?: string; shN?: number; shLeft?: boolean };
+type SheetState = { shSearch?: boolean; q?: string; shN?: number };
 
 // 기록 칸의 차례. 칸마다 처음 생길 때 번호(sessionStorage의 다음 번호)를 붙이고, 마지막으로 있던 칸의 번호를 적어 둔다.
 // 넓은 화면에서 찾기 화면 칸에 들어왔을 때 뒤로 왔는지 앞으로 왔는지 가르는 데 쓴다(그 칸을 온 쪽으로 건너뛴다).
@@ -52,6 +51,18 @@ function arrive(): Dir {
     return !from ? 0 : here === from ? null : here < from ? -1 : 1;
   } catch {
     return 0;
+  }
+}
+/**
+ * 지금 칸보다 큰 번호가 나갔는지. 나갔으면 이 칸 다음에(앞으로 가기 쪽에) 칸이 있다. 이전 칸에서 새 칸이 생겼다면 이 칸은 지워졌을 테니,
+ * 이 칸이 남아 있는 동안 나간 번호는 모두 이 칸 다음 칸의 것이다. 새 탭으로 연 결과나 열리기 전에 취소한 결과는 이 탭의 번호를 쓰지 않는다.
+ */
+function hasLater(): boolean {
+  const here = (history.state as SheetState | null)?.shN;
+  try {
+    return here !== undefined && Number(sessionStorage.getItem(SEQ_KEY)) > here;
+  } catch {
+    return false;
   }
 }
 // 이 페이지의 칸에 번호가 없으면 붙인다(새로 연 페이지). 뒤로·앞으로·새로 고침으로 온 칸은 번호가 그대로 있다.
@@ -200,18 +211,7 @@ input.addEventListener('input', (e) => {
 });
 input.addEventListener('compositionend', () => render());
 // 결과를 눌러 다른 페이지로 갈 때는 기다리지 않고 바로 적는다.
-// 결과를 눌러 떠날 때는 검색어와 함께 ‘떠났다’(shLeft)를 적는다.
-function leaveSheet() {
-  saveQuery();
-  if (!(history.state as SheetState | null)?.shSearch) return;
-  try {
-    history.replaceState({ ...history.state, shLeft: true }, '');
-  } catch {}
-}
-results.addEventListener('click', (e) => {
-  if ((e.target as Element).closest('a[href]')) leaveSheet();
-  else saveQuery();
-});
+results.addEventListener('click', saveQuery);
 // 기다리는 중에 페이지를 떠나거나 숨기면(새로 고침, 탭 바꾸기. iOS는 뒤에 둔 탭을 버렸다가 새로 읽는다) 그때 적는다.
 function flushQuery() {
   if (saveTimer) saveQuery();
@@ -226,7 +226,7 @@ input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     const first = find(input.value)[0];
     if (norm(input.value) && first) {
-      leaveSheet();
+      saveQuery();
       input.blur();
       location.href = first.href;
     }
@@ -260,10 +260,9 @@ document.addEventListener('keydown', (e) => {
 // 예전에는 늘 뒤로 건너뛰어서, 앞으로 가기로 들어오면 다시 뒤로 튕겨 그 칸 너머로 앞으로 갈 수 없었다.
 function skip(dir: -1 | 0 | 1) {
   // 앞쪽에 칸이 없으면 앞으로 가도 제자리라 아무것도 안 보이는 칸에 남는다. 그때는 온 곳으로 돌아간다.
-  // 앞쪽 칸이 있는지는 Navigation API로 알고, 없는 브라우저(Safari·Firefox 일부)에서는 이 칸에서 결과를 눌러 떠난 적이 있는지(shLeft)로 안다.
-  // 이 칸 뒤의 칸은 결과를 눌러 갈 때만 생긴다(닫기와 시스템 뒤로는 앞 칸으로 돌아갈 뿐이다).
+  // 앞쪽 칸이 있는지는 Navigation API로 알고, 없는 브라우저(Safari·Firefox 일부)에서는 칸 번호로 안다(hasLater).
   const canForward = (window as { navigation?: { canGoForward?: boolean } }).navigation?.canGoForward;
-  const ahead = canForward ?? Boolean((history.state as SheetState | null)?.shLeft);
+  const ahead = canForward ?? hasLater();
   if (dir > 0 && ahead) history.forward();
   else history.back();
 }
@@ -295,7 +294,9 @@ window.addEventListener('popstate', () => {
 window.addEventListener('pageshow', (e) => {
   if (!e.persisted) return;
   const dir = arrive();
-  if ((history.state as SheetState | null)?.shSearch && wide() && dir !== null) skip(dir);
+  const st = history.state as SheetState | null;
+  if (st?.shSearch && dir === null) nextSeq(); // 사이트 밖에 다녀왔다(아래 첫 읽기와 같다).
+  if (st?.shSearch && wide() && dir !== null) skip(dir);
   else render();
 });
 
@@ -305,5 +306,10 @@ const back = history.state as SheetState | null;
 const dir = arrive();
 // 처음 읽은 칸이 이미 있던 칸(dir === null: 이 칸을 새로 고쳤거나, 사이트 밖에서 돌아왔다)이면, 넓은 화면에서는 뒤로 건너뛴다.
 // 두 번 알릴 일이 없는 첫 읽기라서 그렇다. popstate와 pageshow에서는 null을 ‘이미 처리함’으로 보고 그대로 둔다.
+// 사이트 밖의 페이지는 번호를 붙이지 못하므로, 거기서 뒤로 돌아왔으면 대신 번호를 하나 쓴다. 그래야 이 칸 앞쪽에 칸이 있는 것을 안다(hasLater).
+if (back?.shSearch && dir === null) {
+  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  if (nav?.type === 'back_forward') nextSeq();
+}
 if (back?.shSearch) reopen(back, dir ?? -1);
 else render();
