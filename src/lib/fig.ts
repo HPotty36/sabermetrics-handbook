@@ -90,9 +90,9 @@ export const isAB = (k: PaKind) => k !== 'BB' && k !== 'HBP' && k !== 'SF';
 /** 루타 */
 export const bases = (k: PaKind) => ({ '1B': 1, '2B': 2, '3B': 3, HR: 4 })[k as '1B'] ?? 0;
 
-export function paTotals(log: PaKind[] = PA_LOG) {
-  const c = (f: (k: PaKind) => boolean) => log.filter(f).length;
-  const PA = log.length;
+export function paTotals() {
+  const c = (f: (k: PaKind) => boolean) => PA_LOG.filter(f).length;
+  const PA = PA_LOG.length;
   const AB = c(isAB);
   const H = c(isHit);
   const HR = c((k) => k === 'HR');
@@ -100,7 +100,7 @@ export function paTotals(log: PaKind[] = PA_LOG) {
   const HBP = c((k) => k === 'HBP');
   const SF = c((k) => k === 'SF');
   const K = c((k) => k === 'K');
-  const TB = log.reduce((s, k) => s + bases(k), 0);
+  const TB = PA_LOG.reduce((s, k) => s + bases(k), 0);
   return { PA, AB, H, HR, BB, HBP, SF, K, TB };
 }
 
@@ -127,8 +127,6 @@ export const GAME: { runners: RunnerKind[]; er: number; ur: number }[] = [
   { runners: ['H'], er: 0, ur: 0 },
 ];
 export const GAME_K = 6;
-/** 허용한 뜬공(홈런 포함) */
-export const GAME_FB = 7;
 export function gameTotals() {
   const all = GAME.flatMap((g) => g.runners);
   const c = (k: RunnerKind) => all.filter((r) => r === k).length;
@@ -139,7 +137,6 @@ export function gameTotals() {
     BB: c('BB'),
     HBP: c('HBP'),
     K: GAME_K,
-    FB: GAME_FB,
     ER: GAME.reduce((s, g) => s + g.er, 0),
     UR: GAME.reduce((s, g) => s + g.ur, 0),
   };
@@ -178,9 +175,9 @@ export function pitchHeight(ft: number, gravityOnly = false) {
   return RELEASE.h + P_SLOPE * u - (gravityOnly ? K_GRAV : K_ACT) * u * u;
 }
 /** 옆에서 본 투구의 길(화면 좌표 경로) */
-export function pitchPath(gravityOnly = false, to = 60.5) {
+export function pitchPath(gravityOnly = false) {
   const pts: [number, number][] = [];
-  for (let ft = RELEASE.ft; ft <= to + 1e-9; ft += (to - RELEASE.ft) / 24) pts.push([PSIDE.x(ft), PSIDE.y(pitchHeight(ft, gravityOnly))]);
+  for (let ft = RELEASE.ft; ft <= 60.5 + 1e-9; ft += (60.5 - RELEASE.ft) / 24) pts.push([PSIDE.x(ft), PSIDE.y(pitchHeight(ft, gravityOnly))]);
   return smooth(pts);
 }
 /** 홈에서 공이 들어오는 실제 각도(도, 음수) */

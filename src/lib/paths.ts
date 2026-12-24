@@ -12,5 +12,3 @@ export function paths(lang: Lang): Paths {
   if (!p) cache.set(lang, (p = makePaths(import.meta.env.BASE_URL, isAppBuild, lang)));
   return p;
 }
-
-export const { base } = paths('ko');

@@ -3,9 +3,8 @@
 // 사이트와 같은 선화다. 종이색 바탕에 잉크 선, 글은 흐린 잉크, 빨강은 그 용어가 재는 것 하나에만 쓴다.
 // 색은 모두 토큰(global.css의 .fig)이라 다크 모드를 따른다. 화면에서 스크립트는 돌지 않는다.
 interface Props {
-  /** viewBox 높이. 너비는 360이 기본이다(폰 본문 폭). */
+  /** viewBox 높이. 너비는 360이다(폰 본문 폭). */
   h: number;
-  w?: number;
   /** 위쪽에서 잘라 낼 높이. 같은 부품을 쓰는 그림(한 경기 9이닝 선 등)에서 위에 남는 빈 띠를 없앤다. */
   top?: number;
   /** 스크린 리더용 짧은 설명 */
@@ -13,9 +12,9 @@ interface Props {
   caption: string;
 }
 
-const { h, w = 360, top = 0, alt, caption } = Astro.props;
+const { h, top = 0, alt, caption } = Astro.props;
 ---
 <figure class="fig">
-  <svg class="fig-art" viewBox={`0 ${top} ${w} ${h - top}`} role="img" aria-label={alt}><slot /></svg>
+  <svg class="fig-art" viewBox={`0 ${top} 360 ${h - top}`} role="img" aria-label={alt}><slot /></svg>
   <figcaption class="fig-cap">{caption}</figcaption>
 </figure>
