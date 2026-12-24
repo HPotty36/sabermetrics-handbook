@@ -26,7 +26,7 @@ test('가상의 투구 16개', () => {
 });
 
 test('가상의 선발 투수 한 경기', () => {
-  assert.deepEqual(gameTotals(), { IP: 6, H: 5, HR: 1, BB: 2, HBP: 1, K: 6, FB: 7, ER: 2, UR: 1 });
+  assert.deepEqual(gameTotals(), { IP: 6, H: 5, HR: 1, BB: 2, HBP: 1, K: 6, ER: 2, UR: 1 });
 });
 
 test('옆에서 본 포심: 홈에서 2.5피트, 중력만이면 16인치 아래, 들어오는 각도 약 −5°', () => {

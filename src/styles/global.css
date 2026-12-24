@@ -472,7 +472,6 @@ body[data-view="ladder"] :is(.page-head,.main>.line,.topic-intro,.compare>li){ma
 .fig .fi-paper{fill:var(--paper)}
 .fig .fi-soft{fill:var(--seam);fill-opacity:.13}
 .fig .fi-muted{fill:var(--muted)}
-.fig .fi-line{fill:var(--line)}
 .fig .fi-none{fill:none}
 
 /* 본문 끝의 ‘다음’ (넓은 화면. 폰은 아래쪽 알약 위에 같은 것이 뜬다) */

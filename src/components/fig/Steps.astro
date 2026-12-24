@@ -3,13 +3,11 @@
 // wRC+, xwOBA, xERA, WAR처럼 몇 단계를 거쳐 만들어지는 지표의 그림이 쓴다.
 interface Props {
   steps: { title: string; sub?: string }[];
-  /** 맨 위 여백 */
-  top?: number;
 }
 
-const { steps, top = 18 } = Astro.props;
+const { steps } = Astro.props;
 const DY = 52;
-const ys = steps.map((_, i) => top + i * DY);
+const ys = steps.map((_, i) => 18 + i * DY);
 ---
 <g>
   <path class="ln ln-3" d={`M8.5 ${ys[0]}V${ys[ys.length - 1]}`} />
