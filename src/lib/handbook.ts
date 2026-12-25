@@ -3,6 +3,7 @@
 import { getCollection } from 'astro:content';
 import laddersJson from '../content/ladders.json';
 import stubsJson from '../content/stubs.json';
+import { glue } from './format.ts';
 import type { Lang } from './i18n.ts';
 import { termSearchNames } from './search.ts';
 import { laddersSchema, stubsSchema, type Ladder, type Scale, type Stub, type Term, type TermEn } from './schema.ts';
@@ -99,14 +100,15 @@ function localizeKo(t: TermEntry, en: TermEn): LocalTerm {
     nameMain: rest,
     nameAlt: abbr,
     title: [t.chip, rest].filter(Boolean).join(' · '),
+    // 요약은 검색 색인과 문서 설명에도 쓰므로 여기서 바꾸지 않고 화면에 그릴 때 glue를 부른다.
     summary: t.summary,
-    easy: t.easy,
-    scale: t.scale,
-    formula: t.formula,
-    deep: t.deep,
-    myth: t.myth,
-    leagues: t.leagues,
-    sources: t.sources,
+    easy: t.easy.map(glue),
+    scale: t.scale && { ...t.scale, marks: t.scale.marks.map((m) => ({ v: m.v, t: glue(m.t) })), note: t.scale.note && glue(t.scale.note) },
+    formula: t.formula && { ...t.formula, vars: t.formula.vars?.map(([sym, desc]): [string, string] => [sym, glue(desc)]) },
+    deep: t.deep.map(glue),
+    myth: t.myth && { claim: glue(t.myth.claim), truth: glue(t.myth.truth) },
+    leagues: t.leagues?.map((l) => ({ lg: l.lg, t: glue(l.t) })),
+    sources: t.sources.map((s) => ({ t: glue(s.t), u: s.u })),
   };
 }
 
@@ -172,7 +174,7 @@ function localize(r: Raw, lang: Lang): Handbook {
     lang,
     terms,
     stubs,
-    ladders: r.ladders.map((l) => ({ name: lang === 'ko' ? l.name : l.en, slug: l.slug, intro: lang === 'ko' ? l.intro : l.introEn, steps: l.steps })),
+    ladders: r.ladders.map((l) => ({ name: lang === 'ko' ? l.name : l.en, slug: l.slug, intro: lang === 'ko' ? glue(l.intro) : l.introEn, steps: l.steps })),
     termMap: new Map(terms.map((t) => [t.id, t])),
     stubMap: new Map(stubs.map((s) => [s.id, s])),
   };

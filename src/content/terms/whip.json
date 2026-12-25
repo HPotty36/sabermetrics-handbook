@@ -35,11 +35,11 @@
     "marks": [
       {
         "v": 1.0,
-        "t": "정상급"
+        "t": "최상급"
       },
       {
         "v": 1.1,
-        "t": "좋음"
+        "t": "아주 좋음"
       },
       {
         "v": 1.2,
@@ -106,5 +106,5 @@
       "u": "https://www.koreabaseball.com/Record/Team/Pitcher/Basic1.aspx"
     }
   ],
-  "checked": "2026-10-28"
+  "checked": "2026-12-25"
 }

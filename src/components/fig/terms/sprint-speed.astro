@@ -1,5 +1,5 @@
 ---
-// 스프린트 스피드: 전력 질주에서 가장 빠른 1초 동안 몇 피트를 갔는지. 30피트를 넘기면 ‘볼트’다.
+// 스프린트 스피드: 전력 질주에서 가장 빠른 1초 동안 몇 피트를 갔는지. 30피트 이상이면 ‘볼트’다.
 import { lin, n, smooth } from '../../../lib/fig.ts';
 import type { Lang } from '../../../lib/i18n.ts';
 import Fig from '../Fig.astro';
@@ -17,12 +17,12 @@ for (let i = 0; i < 100; i++) s += v(W0 + ((i + 0.5) / 100) * (W1 - W0));
 const best = s / 100;
 const ko = {
   alt: `가상의 주자의 속도. 가장 빠른 1초 구간의 평균 ${best.toFixed(1)}ft/s가 스프린트 스피드다. MLB 평균 27, 볼트 30.`,
-  caption: `가상의 전력 질주. 출발해서 속도가 붙는 동안은 빼고, 가장 빠른 1초(빨간 칸)의 평균 속도만 본다. 이 주자는 초당 ${best.toFixed(1)}피트다. MLB 평균은 초당 27피트(시속 약 30km), 30피트를 넘긴 주루는 ‘볼트’라고 부른다. 시즌 값은 자격 있는 주루 가운데 빠른 쪽 3분의 2쯤을 평균한다.`,
+  caption: `가상의 전력 질주. 출발해서 속도가 붙는 동안은 빼고, 가장 빠른 1초(빨간 칸)의 평균 속도만 본다. 이 주자는 초당 ${best.toFixed(1)}피트다. MLB 평균은 초당 27피트(시속 약 30km), 30피트 이상인 주루는 ‘볼트’라고 부른다. 시즌 값은 자격 있는 주루 가운데 빠른 쪽 3분의 2쯤을 평균한다.`,
   t: '출발 뒤 초', v: '초당 피트', avg: 'MLB 평균 27', bolt: '볼트 30', best: `가장 빠른 1초 · ${best.toFixed(1)}`,
 };
 const en: typeof ko = {
   alt: `A hypothetical runner's speed. The average over his fastest one-second window, ${best.toFixed(1)} ft/s, is his sprint speed. MLB average 27, Bolt 30.`,
-  caption: `One made-up all-out run. Leave out the acceleration and keep only the average over the fastest one second (red band): ${best.toFixed(1)} feet per second for this runner. The MLB average is 27 ft/s (about 18 mph); a run over 30 ft/s is a Bolt. The season value averages roughly the faster two-thirds of qualifying runs.`,
+  caption: `One made-up all-out run. Leave out the acceleration and keep only the average over the fastest one second (red band): ${best.toFixed(1)} feet per second for this runner. The MLB average is 27 ft/s (about 18 mph); a run at 30 ft/s or faster is a Bolt. The season value averages roughly the faster two-thirds of qualifying runs.`,
   t: 'seconds after start', v: 'ft/s', avg: 'MLB avg 27', bolt: 'Bolt 30', best: `Fastest second · ${best.toFixed(1)}`,
 };
 const L = lang === 'ko' ? ko : en;

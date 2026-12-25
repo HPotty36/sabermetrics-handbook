@@ -1,5 +1,10 @@
 [
   {
+    "date": "2026-12-25",
+    "ko": "ABS 챌린지의 연장전 규칙, FRV의 평균 기준, 블라스트의 정의를 원문에 맞게 바로잡고, ERA·FIP·WHIP·WPA 등의 등급 이름을 FanGraphs 표에 맞췄다. 어두운 화면에서 인쇄해도 그림과 눈금이 나오게 했다.",
+    "en": "Corrected the extra-inning rule for ABS challenges, the baseline behind FRV and the definition of a blast, and matched the grade names for ERA, FIP, WHIP, WPA and others to the FanGraphs tables. Figures and scales now print properly from dark mode too."
+  },
+  {
     "date": "2026-12-02",
     "ko": "출처의 문장이나 예를 따라 쓴 설명 스무 곳 남짓을 다시 쓰고, Stuff+·Location+·Pitching+와 VAA의 수치 구간과 블라스트의 정의를 원문에 맞게 바로잡았다. RE24·LI·블로킹 그림을 고치고 검색을 다듬었다.",
     "en": "Rewrote about twenty explanations that followed their sources too closely, corrected the Stuff+, Location+, Pitching+ and VAA ranges and the definition of a blast against the originals, fixed the RE24, LI and blocking figures, and improved search."

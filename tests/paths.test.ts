@@ -8,6 +8,9 @@ test('웹 빌드는 깔끔한 주소를 쓴다', () => {
   assert.equal(p.termHref('fip'), '/terms/fip/');
   assert.equal(p.laddersHref, '/ladders/');
   assert.equal(p.termsHref, '/terms/');
+  assert.equal(p.ladderHref('pitching'), '/ladders/pitching/');
+  assert.equal(p.benchmarksHref, '/benchmarks/');
+  assert.equal(p.changelogHref, '/changelog/');
 });
 
 test('앱 빌드는 index.html까지 적는다 (Capacitor는 확장자 없는 주소를 모두 홈으로 보낸다)', () => {
@@ -16,6 +19,9 @@ test('앱 빌드는 index.html까지 적는다 (Capacitor는 확장자 없는 �
   assert.equal(p.termHref('fip'), '/terms/fip/index.html');
   assert.equal(p.laddersHref, '/ladders/index.html');
   assert.equal(p.termsHref, '/terms/index.html');
+  assert.equal(p.ladderHref('pitching'), '/ladders/pitching/index.html');
+  assert.equal(p.benchmarksHref, '/benchmarks/index.html');
+  assert.equal(p.changelogHref, '/changelog/index.html');
 });
 
 test('base 끝의 / 유무와 상관없이 같은 주소를 만든다', () => {

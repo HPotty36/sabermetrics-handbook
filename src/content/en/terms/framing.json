@@ -13,7 +13,7 @@
   ],
   "myth": {
     "claim": "ABS makes framing worthless.",
-    "truth": "MLB's 2026 system is a challenge system, so the umpire's call stands on almost every pitch. Each team starts a game with only two challenges, which limits how many calls can be overturned."
+    "truth": "MLB's 2026 system is a challenge system, so the umpire's call stands on almost every pitch. And a team that misses twice is out of challenges, so it can't contest every close pitch."
   },
   "sources": [
     { "t": "MLB.com Glossary · Catcher Framing", "u": "https://www.mlb.com/glossary/statcast/catcher-framing" },

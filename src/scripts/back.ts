@@ -24,23 +24,29 @@ function cameFromSite(): boolean {
 // 이 단추로 한 단계 위에 올라온 페이지, 언어를 바꿔 온 페이지에서는 ‘이전 페이지’가 방금 떠난 아래 페이지나 같은 페이지의 다른 언어다.
 // 거기서 history.back()을 하면 제자리를 맴돌므로(용어 ↔ 용어 목록), 그런 페이지에서는 링크대로 한 단계 더 위로 간다.
 // 표시는 이 기록 항목(history.state)에 남겨 새로 고쳐도 유지된다.
+type BackState = { shUp?: boolean; shFirst?: boolean };
+const state = () => (history.state ?? {}) as BackState;
 const UP_KEY = 'sh-up';
 try {
-  if (sessionStorage.getItem(UP_KEY)) {
-    sessionStorage.removeItem(UP_KEY);
-    history.replaceState({ ...(history.state ?? {}), shUp: true }, '');
-  }
+  // 갈 페이지의 주소를 적어 두고 그 페이지에서만 받는다. 이동이 취소되면(여는 중에 멈춤) 표시가 남아 다음에 연 다른 페이지가 받았다.
+  const up = sessionStorage.getItem(UP_KEY);
+  if (up) sessionStorage.removeItem(UP_KEY);
+  // 이 탭의 첫 칸에도 표시한다. 여기로 돌아왔을 때는 사이트 안에서 왔어도(새 탭으로 연 용어) 뒤로 갈 곳이 없다.
+  const marks: BackState = {};
+  if (up === location.pathname) marks.shUp = true;
+  if (history.length === 1) marks.shFirst = true;
+  if (marks.shUp || marks.shFirst) history.replaceState({ ...state(), ...marks }, '');
 } catch {}
-const arrivedByUp = () => Boolean((history.state as { shUp?: boolean } | null)?.shUp);
-const markUp = () => {
+const arrivedByUp = () => Boolean(state().shUp);
+const markUp = (href: string) => {
   try {
-    sessionStorage.setItem(UP_KEY, '1');
+    sessionStorage.setItem(UP_KEY, new URL(href, location.href).pathname);
   } catch {}
 };
 // 새 탭으로 연 언어 링크(Ctrl·⌘ 클릭)는 표시하지 않는다. 표시가 이 탭에 남아 이 탭의 다음 페이지가 ‘위로 온 페이지’가 됐다.
-document.querySelectorAll('[data-lang-switch]').forEach((a) =>
+document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((a) =>
   a.addEventListener('click', (e) => {
-    if (isPlainClick(e as MouseEvent)) markUp();
+    if (isPlainClick(e)) markUp(a.href);
   }),
 );
 
@@ -58,7 +64,11 @@ document.querySelector<HTMLAnchorElement>('[data-skip]')?.addEventListener('clic
   target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
 });
 
-const canGoBackInSite = () => cameFromSite() && !arrivedByUp() && history.length > 1;
+// 이 탭에 이전 칸이 있는지. history.length는 앞쪽(앞으로 가기) 칸까지 세므로, 첫 칸으로 돌아온 페이지에서는 1보다 커도 뒤로 갈 곳이 없다.
+// Navigation API로 알고, 없는 브라우저에서는 첫 칸 표시로 안다.
+const hasPrevious = () =>
+  (window as { navigation?: { canGoBack?: boolean } }).navigation?.canGoBack ?? (history.length > 1 && !state().shFirst);
+const canGoBackInSite = () => cameFromSite() && !arrivedByUp() && hasPrevious();
 
 back?.addEventListener('click', (e) => {
   // 새 탭·새 창으로 여는 클릭은 브라우저에 맡긴다.
@@ -67,7 +77,7 @@ back?.addEventListener('click', (e) => {
     e.preventDefault();
     history.back();
   } else {
-    markUp();
+    markUp(back.href);
   }
 });
 
@@ -102,11 +112,14 @@ if (onIPhone && homeScreenApp) {
     start = null;
     settle(true);
   };
+  // 이동이 안 되면(오프라인, 취소) 본문이 밀린 채 남지 않게 잠시 뒤 제자리로 돌린다. 이동하면 이 페이지는 사라진다.
+  const settleLater = () => window.setTimeout(() => settle(true), 600);
 
   addEventListener(
     'touchstart',
     (e) => {
-      start = null;
+      // 미는 중에 다른 손가락이 닿으면 그만둔다. 본문도 제자리로 돌린다.
+      if (start) stop();
       const t = e.touches[0];
       if (e.touches.length !== 1 || t.clientX > EDGE) return;
       // 찾기 화면이나 설치 안내가 열려 있으면 그쪽 손짓이다.
@@ -148,8 +161,11 @@ if (onIPhone && homeScreenApp) {
         return;
       }
       if (canGoBackInSite()) history.back();
-      else if (back) location.href = back.href;
-      else settle(true);
+      else if (back) {
+        markUp(back.href); // 단추로 올라간 것과 같다. 표시가 없으면 다음 뒤로가 방금 떠난 페이지로 돌아온다.
+        location.href = back.href;
+      }
+      settleLater();
     },
     { passive: true },
   );

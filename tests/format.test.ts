@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avgCaption, fmt, pos } from '../src/lib/format.ts';
+import { avgCaption, fmt, glue, pos } from '../src/lib/format.ts';
 import { formatDate } from '../src/lib/i18n.ts';
 
 test('dec3은 1 미만이면 앞의 0을 뺀다', () => {
@@ -49,4 +49,15 @@ test('평균 설명에서 크게 적는 숫자만 뺀다', () => {
 test('날짜는 그 언어로 적는다', () => {
   assert.equal(formatDate('ko', '2026-10-28'), '2026년 10월 28일');
   assert.equal(formatDate('en', '2026-10-28'), 'October 28, 2026');
+});
+
+test('기호 뒤의 조사와 ‘·’ 앞에서 줄이 꺾이지 않게 이음 문자를 넣는다', () => {
+  const show = (s: string) => glue(s).replaceAll('\u2060', '|');
+  assert.equal(show('상위 1%다'), '상위 1%|다');
+  assert.equal(show('50°까지, (삼진)만으로, ‘쉬운 공’으로'), '50°|까지, (삼진)|만으로, ‘쉬운 공’|으로');
+  assert.equal(show('배럴·BABIP'), '배럴|·BABIP');
+  // 띄어 쓴 가운뎃점, 기호 뒤의 빈칸, 영어 글은 그대로 둔다
+  assert.equal(show('투수 · 타자, 8.4% 높다'), '투수 · 타자, 8.4% 높다');
+  assert.equal(show("At 98 mph only 26–30° qualifies (.500)."), "At 98 mph only 26–30° qualifies (.500).");
+  assert.equal(glue(glue('1%다·')), glue('1%다·'));
 });

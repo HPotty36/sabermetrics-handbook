@@ -13,6 +13,15 @@ export function fmt(v: number, s: { fmt: Fmt; unit?: string }): string {
   return str.replace('-', '−') + (s.unit ?? '');
 }
 
+/**
+ * 한국어 글의 줄이 엉뚱한 데서 꺾이지 않게, 보이지 않는 이음 문자(U+2060)를 넣는다. 화면에 그릴 때만 쓴다(검색 색인, 문서 제목, 설명에는 넣지 않는다).
+ * CSS의 word-break: keep-all은 글자 사이만 지켜서, 기호 뒤의 조사가 다음 줄로 떨어지거나(‘1% / 다’, ‘쉬운 공’ / 으로) 줄이 ‘·’로 시작했다.
+ * ‘·’ 뒤에서는 그대로 꺾인다. 영어 글에는 걸리는 것이 거의 없어 그대로 둔다.
+ */
+export function glue(t: string): string {
+  return t.replace(/([)\]%°’”])(?=[가-힣])/g, '$1\u2060').replace(/([^\s\u2060])(?=·)/g, '$1\u2060');
+}
+
 /** 막대 왼쪽 끝에서의 위치(%)를 소수 둘째 자리 문자열로 준다. */
 export function pos(v: number, s: { min: number; max: number }): string {
   return (((v - s.min) / (s.max - s.min)) * 100).toFixed(2);

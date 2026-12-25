@@ -3,9 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
-import { laddersSchema, stubsSchema, termEnSchema, termSchema } from '../src/lib/schema.ts';
+import { changelogSchema, laddersSchema, stubsSchema, termEnSchema, termSchema } from '../src/lib/schema.ts';
 import { termSearchNames } from '../src/lib/search.ts';
-import { validateEnglish, validateHandbook, validateLadderText, validateSearchNames } from '../src/lib/validate.ts';
+import { latestDate, validateChangelog, validateEnglish, validateHandbook, validateLadderText, validateSearchNames } from '../src/lib/validate.ts';
 
 const dir = new URL('../src/content/', import.meta.url);
 const readJson = (path: string | URL) => JSON.parse(readFileSync(path, 'utf8'));
@@ -78,12 +78,26 @@ test('스키마가 오타 필드와 범위 밖 눈금을 막는다', () => {
   assert.deepEqual(r.error!.issues[0].path, ['scale', 'avg', 'v']);
 });
 
+test('바뀐 내용이 스키마를 통과하고 새것부터 놓여 있다', () => {
+  const raw = readJson(new URL('changelog.json', dir));
+  const r = changelogSchema.safeParse(raw);
+  assert.ok(r.success, r.error?.message);
+  assert.deepEqual(validateChangelog(raw), []);
+});
+
+test('스키마가 한글 약어, 겹친 분야, 아직 오지 않은 날을 막는다', () => {
+  const base = terms.find((t) => t.id === 'woba')!.raw;
+  const fails = (over: object) => termSchema.safeParse({ ...base, ...over }).error?.issues.map((i) => i.path[0]);
+  assert.deepEqual(fails({ abbr: '가중출루율' }), ['abbr']);
+  assert.deepEqual(fails({ cats: ['타격', '타격'] }), ['cats']);
+  assert.deepEqual(fails({ checked: '2099-01-01' }), ['checked']);
+  assert.equal(changelogSchema.safeParse([{ date: '2099-01-01', ko: '가', en: 'a' }]).success, false);
+});
+
 test('마지막 확인 날짜는 첫 기록(2026-10-15)과 오늘 사이이고, docs/verified-facts.md에 그날의 기록이 있다', () => {
   const facts = readFileSync(new URL('../docs/verified-facts.md', import.meta.url), 'utf8');
-  // 한국 시간으로 적은 오늘 날짜가 UTC로는 내일일 수 있어 하루를 더 둔다.
-  const latest = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
   for (const { id, raw } of terms) {
-    assert.ok(raw.checked >= '2026-10-15' && raw.checked <= latest, `${id}: ${raw.checked}`);
+    assert.ok(raw.checked >= '2026-10-15' && raw.checked <= latestDate(), `${id}: ${raw.checked}`);
     assert.ok(facts.includes(raw.checked), `${id}: verified-facts.md에 ${raw.checked} 기록이 없다`);
   }
 });

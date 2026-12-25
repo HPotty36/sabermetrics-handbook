@@ -195,3 +195,32 @@ test('순위와 레벨이 같으면 짧은 이름에 맞은 용어가 앞이다'
   ].map((t) => toSearchEntry(t, `/terms/${t.id}/`));
   assert.deepEqual(search(lv, { q: 'abc', level: 0, cat: ALL_CATS }).map((e) => e.id), ['long', 'short']);
 });
+
+test('자모로 풀어 적은 한글과 전각 글자로도 찾는다', () => {
+  assert.equal(norm('출루율'.normalize('NFD')), '출루율');
+  assert.equal(norm('ＦＩＰ'), 'fip');
+  assert.equal(norm('ｗＲＣ＋'), 'wrc+');
+  assert.deepEqual(ids('수비 무관'.normalize('NFD')), ['fip']);
+  // 떨어져 있던 자모가 구두점을 지우면서 붙어도 두 번 한 것과 같다
+  for (const s of ['\u1107-\u1161', '\u1107 \u1161', 'ㅂ.ㅏ', 'İ-', '…']) assert.equal(norm(norm(s)), norm(s), JSON.stringify(s));
+});
+
+test('별칭과 영어 이름으로도 찾고, 오타는 여섯 글자부터 두 글자까지 봐준다', () => {
+  const more = [
+    { id: 'era', searchNames: ['ERA', '평균자책점', 'Earned Run Average'], searchAliases: ['방어율'], level: 1, cats: ['투구'], summary: '' },
+    { id: 'barrel', searchNames: ['Barrel%', '배럴', 'Barrel Rate'], level: 2, cats: ['타격', '트래킹'], summary: '' },
+    { id: 'framing', searchNames: ['Framing', '프레이밍'], level: 2, cats: ['수비'], summary: '' },
+  ].map((t) => toSearchEntry(t, `/terms/${t.id}/`));
+  const all = (q: string, level = 0, cat = ALL_CATS) => search(more, { q, level, cat }).map((e) => e.id);
+  assert.deepEqual(all('방어율'), ['era']);
+  assert.deepEqual(all('earned run'), ['era']);
+  assert.deepEqual(all('framnig'), ['framing']); // 이웃한 두 글자를 바꿈(1)
+  assert.deepEqual(all('farmnig'), ['framing']); // 두 군데(2)
+  assert.deepEqual(all('fxamxxg'), []); // 세 글자
+  assert.deepEqual(all('exa'), ['era']); // 짧은 말은 한 글자까지
+  assert.deepEqual(all('exx'), []);
+  // 오타 후보도 레벨과 분야로 거른다
+  assert.deepEqual(all('framnig', 1), []);
+  assert.deepEqual(all('framnig', 0, '투구'), []);
+  assert.deepEqual(all('framnig', 2, '수비'), ['framing']);
+});

@@ -11,8 +11,8 @@
     "marks": [
       { "v": -3, "t": "Very poor" },
       { "v": 1, "t": "Typical regular" },
-      { "v": 3, "t": "Good" },
-      { "v": 6, "t": "Elite" }
+      { "v": 3, "t": "Great" },
+      { "v": 6, "t": "Excellent" }
     ],
     "note": "Rough cutoffs for a regular over one season (FanGraphs rules of thumb). League average is 0 by definition."
   },
