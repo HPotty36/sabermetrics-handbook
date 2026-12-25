@@ -9,8 +9,8 @@
     "avg": "2026 MLB average 4.17 (2025: 4.15)",
     "kbo": "2026 KBO average 4.66 (2025: 4.31)",
     "marks": [
-      { "v": 2.92, "t": "Elite" },
-      { "v": 3.34, "t": "Good" },
+      { "v": 2.92, "t": "Excellent" },
+      { "v": 3.34, "t": "Great" },
       { "v": 3.75, "t": "Above average" },
       { "v": 4.59, "t": "Below average" },
       { "v": 5.21, "t": "Very poor" }

@@ -98,9 +98,11 @@ export default function serviceWorker() {
         const { core, pages } = splitPrecache(precacheUrls(files, base), base);
 
         // 미리 저장하는 파일의 내용이 바뀌면 버전도 바뀌어, 새 서비스 워커가 옛 저장분을 지운다.
+        // 설치 창의 화면 사진(screenshots/)은 미리 받지 않지만 쓰일 때 이 버전의 저장분에 두므로 함께 센다.
+        // 세지 않으면 사진만 바꿔 배포했을 때 버전이 그대로라 예전 사진이 계속 나왔다.
         const hash = createHash('sha256');
         for (const f of files) {
-          if (SKIP.some((re) => re.test(f))) continue;
+          if (SKIP.some((re) => re.test(f)) && !f.startsWith('screenshots/')) continue;
           hash.update(f);
           hash.update(await readFile(join(root, f)));
         }

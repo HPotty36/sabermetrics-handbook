@@ -1,6 +1,6 @@
 // 바뀐 내용의 RSS. 한국어는 /rss.xml, 영어는 /en/rss.xml.
 import type { APIRoute } from 'astro';
-import changelog from '../../content/changelog.json';
+import { changelog } from '../../lib/changelog.ts';
 import { langPaths, ui, type Lang } from '../../lib/i18n.ts';
 
 export const getStaticPaths = langPaths;

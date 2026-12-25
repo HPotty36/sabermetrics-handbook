@@ -25,5 +25,5 @@ const L = lang === 'ko' ? ko : en;
   <EvLaAxes ev={L.ev} la={L.la} />
   <path class="fi-soft ln ln-red ln-2" d={d} />
   <text x={n(x(113))} y={n(y(29) + 4)} text-anchor="middle" class="tx-red tx-b">{L.barrel}</text>
-  <text x={n(x(98) - 6)} y={n(y(28) + 4)} text-anchor="end" class="tx-red tx-s">98 · 26~30°</text>
+  <text x={n(x(98) - 6)} y={n(y(28) + 4)} text-anchor="end" class="tx-red tx-s">98 · 26{lang === 'ko' ? '~' : '–'}30°</text>
 </Fig>

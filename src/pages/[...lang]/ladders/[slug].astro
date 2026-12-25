@@ -5,6 +5,7 @@ import Averages from '../../../components/Averages.astro';
 import LadderLine from '../../../components/LadderLine.astro';
 import Seam from '../../../components/Seam.astro';
 import Base from '../../../layouts/Base.astro';
+import { glue } from '../../../lib/format.ts';
 import { loadHandbook } from '../../../lib/handbook.ts';
 import { fill, LANGS, ui, type Lang } from '../../../lib/i18n.ts';
 import { paths } from '../../../lib/paths.ts';
@@ -31,7 +32,7 @@ const steps = ladder.steps.map((id) => termMap.get(id)).filter((t) => t !== unde
   <ol class="compare">{steps.map((t) => (
     <li>
       <a class="toc-row" href={termHref(t.id)}><span class="toc-abbr">{t.chip}</span>{t.sub && <span class="toc-ko">{t.sub}</span>}</a>
-      <p class="compare-sum">{t.summary}</p>
+      <p class="compare-sum">{glue(t.summary)}</p>
       {t.formula && <p class="compare-expr">{t.formula.expr}</p>}
       {t.scale && <Averages scale={t.scale} />}
     </li>

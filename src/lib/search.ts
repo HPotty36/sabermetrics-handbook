@@ -9,11 +9,12 @@ const DASHES = /[−–—]/g;
 /**
  * 대소문자, 공백, 구두점을 무시한다. %와 +는 남긴다(ERA와 ERA+, K와 K%는 다른 용어다).
  * 끝에 붙은 -도 남긴다(ERA-는 ERA+의 다른 이름이다). 가운데의 -는 지운다(K-BB%와 kbb%는 같다).
- * −, –, —는 -와 같다.
+ * −, –, —는 -와 같다. 자모로 풀어 적은 한글(macOS 파일 이름에서 복사한 글)과 전각 글자는 보통 글자로 바꾼다(NFKC).
  */
 export function norm(s: string): string {
-  const t = s.toLowerCase().trim().replace(DASHES, '-');
-  const core = t.replace(/[\s\-·.,()/|]/g, '');
+  const t = s.normalize('NFKC').toLowerCase().trim().replace(DASHES, '-');
+  // 구두점을 지우면 떨어져 있던 자모가 붙을 수 있어 한 번 더 맞춘다(두 번 해도 결과가 같게).
+  const core = t.replace(/[\s\-·.,()/|]/g, '').normalize('NFKC');
   // 구두점만 있고 글자가 없으면(‘.-’, ‘(-’) 빈 문자열이다. 예전에는 ‘-’가 남아서 norm을 두 번 하면 결과가 달랐고,
   // ‘-’는 모든 용어, ‘(-’는 ERA+와 xFIP만 찾았다.
   return core && /[^\s-]-$/.test(t) ? `${core}-` : core;

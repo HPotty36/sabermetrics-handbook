@@ -1,6 +1,6 @@
 {
   "name": "Batting Average on Balls In Play",
-  "summary": "The rate at which balls hit into fair territory, home runs aside, become hits.",
+  "summary": "The rate at which balls in play, home runs aside, become hits.",
   "easy": [
     "Say a made-up hitter puts 60 balls in play in a month and 18 fall for hits: a .300 BABIP. Two more getting between fielders would make it .333. Whether a ball finds a gap isn't up to the hitter alone; how much ground the defense covers and plain luck have a big say.",
     "BABIP isolates that piece. If a hitter's BABIP is way above where it normally sits, the likelier story is that his balls have been finding holes, not that he suddenly got better."

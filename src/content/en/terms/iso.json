@@ -3,7 +3,7 @@
   "aliases": ["isolated slugging", "raw power"],
   "summary": "Slugging percentage minus batting average. Singles drop out, leaving only the extra bases per at-bat.",
   "easy": [
-    "Take a .300 hitter slugging .400 and a .250 hitter slugging .450. Their ISOs are .100 and .200. The first one gets more hits, but the second one hits the ball farther.",
+    "Take a .290 hitter slugging .390 and a .240 hitter slugging .440. Their ISOs are .100 and .200. The first one gets more hits, but the second one hits the ball farther.",
     "It's the same as counting a single as 0, a double as 1, a triple as 2 and a homer as 3. Anything above .200 marks a genuine power hitter."
   ],
   "scale": {
@@ -27,7 +27,7 @@
   },
   "deep": [
     "There's no park or league adjustment. A hitter-friendly home park pushes it up, and in a year when the ball doesn't carry, the whole league drops.",
-    "The same ISO doesn't mean the same hitter. A .250/.450 hitter and a .350/.550 hitter both come out at .200, and the second one is far better. ISO tells you what kind of hitter someone is more than how good he is.",
+    "ISO takes batting average out, so on its own it can't say how good a hitter is. A .240 average with .420 slugging is .180, and so is .310 with .490. The second hitter gets the same share from extra bases and hits safely far more often. Read ISO next to batting average or on-base percentage.",
     "It needs a big sample. FanGraphs puts it at around 550 plate appearances before ISO starts predicting future ISO."
   ],
   "sources": [

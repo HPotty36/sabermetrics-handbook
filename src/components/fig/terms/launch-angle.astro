@@ -24,7 +24,9 @@ const lab = (deg: number, r = R + 10) => polar(C[0], C[1], r, deg);
 const bands = [
   { deg: -6, t: L.gb }, { deg: 17.5, t: L.ld }, { deg: 37.5, t: L.fb }, { deg: 64, t: L.pu },
 ];
-const avgLab = polar(C[0], C[1], R * 0.42, AVG - 7);
+// 평균은 빨간 선의 바깥 끝, ‘라인드라이브’ 바로 아래에 적는다. 예전에는 땅볼 칸 안에 있어 땅볼의 평균처럼 읽혔다.
+const [ldX, ldY] = lab(17.5, R + 30);
+const avgLab = [ldX, ldY + 16];
 ---
 <Fig h={232} alt={L.alt} caption={L.caption}>
   <path class="ln ln-grid" d={arc(C[0], C[1], R, -10, 88)} />

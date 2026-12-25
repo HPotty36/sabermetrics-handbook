@@ -5,7 +5,7 @@ import Scale from '../../../components/Scale.astro';
 import Seam from '../../../components/Seam.astro';
 import Sec from '../../../components/Sec.astro';
 import Base from '../../../layouts/Base.astro';
-import { avgCaption, fmt } from '../../../lib/format.ts';
+import { avgCaption, fmt, glue } from '../../../lib/format.ts';
 import { loadHandbook } from '../../../lib/handbook.ts';
 import { fill, formatDate, LANGS, ui, type Lang } from '../../../lib/i18n.ts';
 import { ladderPlaces } from '../../../lib/ladder.ts';
@@ -65,7 +65,7 @@ const jsonLd = {
         <h1 class:list={['headword', { 'headword-hangul': hangulHead }]}>{t.headword}</h1>
         {(t.nameMain || t.nameAlt) && <p class="names">{t.nameMain && <span class="names-main">{t.nameMain}</span>}{t.nameAlt && <span class="names-alt">{t.nameAlt}</span>}</p>}
         <Seam />
-        <p class="def">{t.summary}</p>
+        <p class="def">{glue(t.summary)}</p>
         {t.scale?.avg && <p class="avg-inline"><b>{fmt(t.scale.avg.v, t.scale)}</b>{avgCaption(t.scale.avg, t.scale)}</p>}
         {t.scale?.kbo && <p class="avg-inline"><b>{fmt(t.scale.kbo.v, t.scale)}</b>{avgCaption(t.scale.kbo, t.scale)}</p>}
         {Figure && <Figure lang={lang} />}

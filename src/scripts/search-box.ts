@@ -79,14 +79,26 @@ let open = false; // 폰의 검색 화면이 열려 있는지
 let shown = false; // 결과 목록이 보이는지
 let inPlace = false; // 결과가 본문 자리에 나와 있는지(넓은 화면). 폰의 검색 화면은 본문 위를 덮으므로 스크롤을 건드리지 않는다.
 let scrollBefore = 0;
+let drawn = ''; // 지금 그려 둔 결과의 검색어(정규화한 것)
+let emptyTimer = 0;
 
-function render(composing = false) {
+/** @param typing 글자를 치는 중에 부르면 'composing'(한글 조합 중) 또는 'typed'. 그 밖(열기, 닫기, 돌아옴)에는 비운다. */
+function render(typing?: 'composing' | 'typed') {
+  clearTimeout(emptyTimer);
   const q = input.value.trim();
+  const nq = norm(q);
   // 구두점만 있으면(‘-’, ‘|’) 검색어가 없는 것과 같다. 넓은 화면에서 본문을 용어 전체 목록으로 바꾸지 않는다.
-  const hasQuery = Boolean(norm(q));
+  const hasQuery = Boolean(nq);
   const found = find(q);
   // 한글을 조합하는 중(‘ㅂ’)에는 맞는 게 없다는 말이 깜박이지 않게 앞의 결과를 그대로 둔다.
-  if (composing && hasQuery && found.length === 0) return;
+  // Safari는 한글을 칠 때 조합 중이라고 알려 주지 않으므로(WebKit 274700), 한글로 끝나는 검색어는 잠깐 멈춘 뒤에 알린다.
+  if (typing && hasQuery && found.length === 0) {
+    if (typing === 'composing') return;
+    if (/[ㄱ-ㆎ가-힣]$/.test(q)) {
+      emptyTimer = window.setTimeout(render, 400);
+      return;
+    }
+  }
 
   const show = open || hasQuery;
   if (show !== shown) {
@@ -104,6 +116,13 @@ function render(composing = false) {
       window.scrollTo(0, scrollBefore);
     }
   }
+  // 검색어가 바뀌면 맨 위부터 보인다. 예전에는 목록을 내려 둔 채 검색어를 바꾸면 맨 앞의 결과가 화면 위로 숨었다.
+  // 같은 검색어로 다시 그릴 때(뒤로 와서 저장본에서 돌아왔을 때)는 보던 자리를 그대로 둔다.
+  if (show && nq !== drawn) {
+    results.scrollTop = 0;
+    if (inPlace) window.scrollTo(0, 0);
+  }
+  drawn = nq;
   if (!show) return;
 
   const ids = new Set(found.map((e) => e.id));
@@ -111,7 +130,7 @@ function render(composing = false) {
   for (const [id, li] of rows) li.hidden = !ids.has(id);
   list.hidden = found.length === 0;
   empty.hidden = found.length > 0;
-  empty.textContent = (results.dataset.noMatch ?? '').replace('{q}', q);
+  empty.textContent = (results.dataset.noMatch ?? '').replace('{q}', () => q); // 함수로 넣어야 검색어의 $&, $'가 글자 그대로 나온다
   status.textContent = found.length ? (results.dataset.found ?? '').replace('{n}', String(found.length)) : empty.textContent;
 }
 
@@ -131,7 +150,18 @@ function syncSheet() {
   for (const el of behind) el.inert = covered;
   for (const b of openButtons) b.setAttribute('aria-expanded', String(open));
 }
-narrowQuery.addEventListener('change', syncSheet);
+// 태블릿을 돌리거나 창 폭을 바꿔 두 배치를 오갈 때.
+narrowQuery.addEventListener('change', () => {
+  if (wide()) {
+    // 넓은 화면에는 닫기 단추가 없어서, 열린 채로 두면 본문이 숨은 채 돌아갈 길이 안 보였다.
+    if (open) close();
+  } else if (!open && input.value) {
+    // 폰 배치에서는 입력란이 숨는다. 결과만 본문 자리에 남지 않게 검색을 지우고 보던 자리로 돌아간다.
+    input.value = '';
+    render();
+  }
+  syncSheet();
+});
 
 // 닫을 때 초점을 돌려줄 곳. 단추로 열었으면 그 단추, ‘/’로 열었으면 그때 초점이 있던 곳이다.
 let returnTo: HTMLElement | null = null;
@@ -206,10 +236,10 @@ const saveLater = () => {
   addEventListener('beforeunload', flushQuery);
 };
 input.addEventListener('input', (e) => {
-  render((e as InputEvent).isComposing);
+  render((e as InputEvent).isComposing ? 'composing' : 'typed');
   saveLater();
 });
-input.addEventListener('compositionend', () => render());
+input.addEventListener('compositionend', () => render('typed'));
 // 결과를 눌러 다른 페이지로 갈 때는 기다리지 않고 바로 적는다.
 results.addEventListener('click', saveQuery);
 // 기다리는 중에 페이지를 떠나거나 숨기면(새로 고침, 탭 바꾸기. iOS는 뒤에 둔 탭을 버렸다가 새로 읽는다) 그때 적는다.
@@ -250,6 +280,7 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('keydown', (e) => {
   const t = e.target as HTMLElement;
   if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+  if (document.querySelector('dialog[open]')) return; // 앱 설치 안내가 떠 있으면 그 뒤에서 찾기를 열지 않는다.
   e.preventDefault();
   if (wide() || open) input.focus();
   else openSheet();

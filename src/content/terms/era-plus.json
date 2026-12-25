@@ -43,11 +43,11 @@
       },
       {
         "v": 125,
-        "t": "좋음"
+        "t": "아주 좋음"
       },
       {
         "v": 143,
-        "t": "정상급"
+        "t": "최상급"
       }
     ],
     "note": "FanGraphs ERA- 경험칙(선발 기준)을 ERA+로 바꾼 대략적인 구간이다. 불펜 투수는 보통 더 높게 나온다."
@@ -90,5 +90,5 @@
       "u": "https://library.fangraphs.com/pitching/era-fip-xfip/"
     }
   ],
-  "checked": "2026-10-28"
+  "checked": "2026-12-25"
 }

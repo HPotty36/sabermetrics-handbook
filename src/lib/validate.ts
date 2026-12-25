@@ -4,6 +4,12 @@ import { norm } from './search.ts';
 
 export const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힣]/;
+export const hasHangul = (s: string) => HANGUL.test(s);
+
+/** 콘텐츠에 적을 수 있는 가장 늦은 날. 한국 시간으로 적은 오늘 날짜가 UTC로는 내일일 수 있어 하루를 더 둔다. */
+export const latestDate = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+
 /** 눈금 라벨이 겹치지 않도록 둬야 하는 최소 간격 (범위 대비). */
 export const MIN_MARK_GAP = 0.1;
 
@@ -69,19 +75,31 @@ export interface HandbookRefs {
 /**
  * 주제(ladders.json)와 준비 중 용어(stubs.json)의 글을 검사한다. 빌드(handbook.ts)와 npm test가 같은 함수를 쓴다.
  * - 영어 이름과 영어 소개에 한글이 없다.
- * - slug(주소)가 겹치지 않는다.
+ * - 두 언어의 이름과 slug(주소)가 겹치지 않는다.
  * - 소개에는 숫자를 쓰지 않는다(RE24처럼 이름에 붙은 숫자는 괜찮다). 숫자는 확인한 용어 파일 것만 화면에 나온다(docs/content-guide.md).
  */
 export function validateLadderText(
   ladders: { name: string; en: string; slug: string; intro: string; introEn: string }[],
   stubs: { id: string; en: string }[],
 ): string[] {
+  const again = (key: 'name' | 'en' | 'slug') =>
+    ladders.flatMap((l, i) => (ladders.findIndex((x) => x[key] === l[key]) !== i ? [`ladders.json › ${l.name} › ${key}: ‘${l[key]}’가 겹친다`] : []));
   return [
-    ...ladders.flatMap((l) => (/[가-힣]/.test(l.en + l.introEn) ? [`ladders.json › ${l.name} › en, introEn: 영어 글에 한글이 있다`] : [])),
-    ...ladders.flatMap((l, i) => (ladders.findIndex((x) => x.slug === l.slug) !== i ? [`ladders.json › ${l.name} › slug: ‘${l.slug}’가 겹친다`] : [])),
+    ...ladders.flatMap((l) => (hasHangul(l.en + l.introEn) ? [`ladders.json › ${l.name} › en, introEn: 영어 글에 한글이 있다`] : [])),
+    ...again('name'),
+    ...again('en'),
+    ...again('slug'),
     ...ladders.flatMap((l) => (/(?<![A-Za-z0-9])[0-9]/.test(l.intro + l.introEn) ? [`ladders.json › ${l.name} › intro, introEn: 소개에 숫자가 있다`] : [])),
-    ...stubs.flatMap((s) => (/[가-힣]/.test(s.en) ? [`stubs.json › ${s.id} › en: 영어 이름에 한글이 있다`] : [])),
+    ...stubs.flatMap((s) => (hasHangul(s.en) ? [`stubs.json › ${s.id} › en: 영어 이름에 한글이 있다`] : [])),
   ];
+}
+
+/** 바뀐 내용(changelog.json)이 새것부터 놓였는지, 영어 글에 한글이 없는지 본다. */
+export function validateChangelog(entries: { date: string; en: string }[]): string[] {
+  return entries.flatMap((c, i) => [
+    ...(i > 0 && c.date > entries[i - 1].date ? [`changelog.json › ${i} › date: ${c.date}이 앞의 ${entries[i - 1].date}보다 뒤다. 새것을 맨 앞에 적는다`] : []),
+    ...(hasHangul(c.en) ? [`changelog.json › ${i} › en: 영어 글에 한글이 있다`] : []),
+  ]);
 }
 
 /** 파일 사이의 참조를 검사한다. 문제마다 한 줄씩 돌려준다. */
@@ -170,8 +188,6 @@ export function formatIssues(file: string, issues: { path: PropertyKey[]; messag
   return issues.map((i) => `${file}${i.path.length ? ` › ${i.path.map(String).join('.')}` : ''}: ${i.message}`);
 }
 
-const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힣]/;
-
 /** 영어 글에 한글이 섞였는지 본다(옮기다 남은 문장을 잡는다). 문제가 있는 글의 경로를 돌려준다. */
 export function hangulPaths(value: unknown, path: (string | number)[] = []): string[] {
   if (typeof value === 'string') return HANGUL.test(value) ? [path.join('.') || '(값)'] : [];
@@ -183,7 +199,7 @@ export function hangulPaths(value: unknown, path: (string | number)[] = []): str
 interface KoSide {
   id: string;
   scale?: { fmt: Fmt; unit?: string; avg?: { v: number; t: string }; kbo?: { v: number; t: string }; marks: { v: number }[]; note?: string };
-  formula?: unknown;
+  formula?: { vars?: unknown[] };
   myth?: unknown;
   leagues?: unknown[];
   sources: { u: string }[];
@@ -192,7 +208,7 @@ interface KoSide {
 interface EnSide {
   id: string;
   scale?: { avg?: string; kbo?: string; marks: { v: number }[]; note?: string };
-  formula?: unknown;
+  formula?: { vars?: unknown[] };
   myth?: unknown;
   leagues?: unknown[];
   sources: { u: string }[];
@@ -220,6 +236,7 @@ export function validateEnglish(ko: KoSide[], en: EnSide[]): string[] {
     for (const k of ['scale', 'formula', 'myth'] as const) {
       if (Boolean(t[k]) !== Boolean(e[k])) problems.push(`${where} › ${k}: 한국어 파일에 ${t[k] ? '있는데 없다' : '없는데 있다'}`);
     }
+    if (t.formula && e.formula && (t.formula.vars?.length ?? 0) !== (e.formula.vars?.length ?? 0)) problems.push(`${where} › formula.vars: 한국어 파일과 개수가 다르다`);
     if ((t.leagues?.length ?? 0) !== (e.leagues?.length ?? 0)) problems.push(`${where} › leagues: 한국어 파일과 개수가 다르다`);
     if (t.scale && e.scale) {
       const ks = t.scale;
@@ -227,19 +244,18 @@ export function validateEnglish(ko: KoSide[], en: EnSide[]): string[] {
       if (Boolean(ks.avg) !== Boolean(es.avg)) problems.push(`${where} › scale.avg: 한국어 파일과 있고 없음이 다르다`);
       if (Boolean(ks.kbo) !== Boolean(es.kbo)) problems.push(`${where} › scale.kbo: 한국어 파일과 있고 없음이 다르다`);
       // 화면은 평균 설명에서 큰 숫자와 같은 표기를 뺀다(avgCaption). 표기가 다르면(‘27%’와 ‘27.0%’) 빠지지 않고 숫자가 두 번 나온다.
-      // 이 경우를 언어마다 따로 본다. KBO 평균은 두 언어 모두 숫자를 적고, MLB 평균은 숫자를 적었으면 두 언어가 같은 표기다.
-      const has = (v: number, t: string) => avgCaption({ v, t }, ks) !== t;
-      if (ks.kbo && es.kbo) {
-        for (const [lang, t] of [['한국어', ks.kbo.t], ['영어', es.kbo]] as const) {
-          if (!has(ks.kbo.v, t)) problems.push(`${where} › scale.kbo: ${lang} 글에 KBO 평균 숫자 ${fmt(ks.kbo.v, ks)}가 그대로 들어 있어야 한다`);
+      // 그래서 두 언어 모두 큰 숫자와 같은 표기로 적는다. 숫자(v)만 새 시즌으로 고치고 글을 두었을 때도 여기서 걸린다.
+      for (const key of ['avg', 'kbo'] as const) {
+        const k = ks[key];
+        const enText = es[key];
+        if (!k || !enText) continue;
+        for (const [lang, t] of [['한국어', k.t], ['영어', enText]] as const) {
+          if (avgCaption({ v: k.v, t }, ks) === t) problems.push(`${where} › scale.${key}: ${lang} 글에 평균 숫자 ${fmt(k.v, ks)}가 이 표기 그대로 들어 있어야 한다`);
         }
       }
       if (Boolean(ks.note) !== Boolean(es.note)) problems.push(`${where} › scale.note: 한국어 파일과 있고 없음이 다르다`);
       const values = (ms: { v: number }[]) => ms.map((m) => m.v).sort((a, b) => a - b).join(',');
       if (values(ks.marks) !== values(es.marks)) problems.push(`${where} › scale.marks: 눈금 숫자(v)가 한국어 파일과 다르다`);
-      if (ks.avg && es.avg && has(ks.avg.v, ks.avg.t) !== has(ks.avg.v, es.avg)) {
-        problems.push(`${where} › scale.avg: 평균 숫자 ${fmt(ks.avg.v, ks)}가 ${has(ks.avg.v, ks.avg.t) ? '영어' : '한국어'} 글에는 이 표기 그대로 없다`);
-      }
     }
     const urls = (ss: { u: string }[]) => ss.map((s) => s.u).join('\n');
     if (urls(t.sources) !== urls(e.sources)) problems.push(`${where} › sources: 출처 URL이 한국어 파일과 같은 순서로 같아야 한다`);

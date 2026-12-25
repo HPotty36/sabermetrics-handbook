@@ -3,7 +3,7 @@
   "aliases": ["extra bases taken", "stolen base value"],
   "summary": "Runs a baserunner creates (or costs) by stealing bases and taking extra bases.",
   "easy": [
-    "Going first to third on a single, or tagging and scoring on a fly ball, doesn't show up anywhere in a box score. Baserunning run value turns plays like that into runs.",
+    "Going first to third on a single, or tagging up from second to third on a fly ball, doesn't show up anywhere in a box score. Baserunning run value turns plays like that into runs.",
     "A stolen base is worth +0.2 runs and a caught stealing or pickoff −0.45. Getting caught costs more than twice what a steal gains, so a runner who runs a lot and gets thrown out a lot ends up in the red."
   ],
   "deep": [

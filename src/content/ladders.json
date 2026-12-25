@@ -75,8 +75,8 @@
     "en": "The Swing",
     "slug": "the-swing",
     "hint": "배트가 어떻게 지나갔나",
-    "intro": "배트 스피드와 스윙 길이는 스윙 자체를 잰다. 블라스트는 빠르면서 정확히 맞힌 스윙만 세고, 어택 앵글은 배트가 공을 만나는 각도, 스윙 타이밍은 배트가 제때 제자리에 왔는지를 본다.",
-    "introEn": "Bat speed and swing length measure the swing itself. A blast counts only swings that were both fast and squared up, attack angle is the angle of the bat as it meets the ball, and swing timing asks whether the bat got to the right place at the right time.",
+    "intro": "배트 스피드와 스윙 길이는 스윙 자체를 잰다. 블라스트는 배트 스피드와 정확도를 더한 값이 기준에 닿은 스윙만 세고, 어택 앵글은 배트가 공을 만나는 각도, 스윙 타이밍은 배트가 제때 제자리에 왔는지를 본다.",
+    "introEn": "Bat speed and swing length measure the swing itself. A blast is a swing whose bat speed and quality of contact add up to a set total, attack angle is the angle of the bat as it meets the ball, and swing timing asks whether the bat got to the right place at the right time.",
     "steps": [
       "batspeed",
       "swing-length",

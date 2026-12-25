@@ -40,11 +40,11 @@
       },
       {
         "v": 3,
-        "t": "좋음"
+        "t": "아주 좋음"
       },
       {
         "v": 6,
-        "t": "정상급"
+        "t": "최상급"
       }
     ],
     "note": "주전 선수 한 시즌 기준의 대략적인 구간(FanGraphs 경험칙)이다. 리그 전체 평균은 정의상 0이다."
@@ -76,5 +76,5 @@
       "u": "https://www.mlb.com/glossary/advanced-stats/win-probability-added"
     }
   ],
-  "checked": "2026-12-02"
+  "checked": "2026-12-25"
 }

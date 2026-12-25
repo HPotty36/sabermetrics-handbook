@@ -60,27 +60,38 @@ addEventListener('pageshow', (e) => {
 // 용어 페이지: 본문 끝까지 오고 충분히 머물렀으면 읽음으로 적는다.
 const id = document.body.dataset.term;
 const mark = document.querySelector('[data-read-mark]');
-if (id && mark && !load().includes(id) && 'IntersectionObserver' in window) {
+if (id && mark && 'IntersectionObserver' in window) {
   // 끝에 닿는 순간부터 시계를 재고, 끝보다 위로 돌아가면 시계를 멈춘다. 끝에 머문 시간이 이어서 10초여야 한다.
   // 예전에는 ‘연 지 10초’와 ‘지금 끝이 보임’을 따로 봐서, 9초 동안 위에 있다가 끝으로 내리면 1초 만에 읽음이 됐다.
+  // 본문이 안 보이는 동안(폰의 찾기 화면이 덮었거나, 다른 탭을 볼 때)은 세지 않는다.
+  let atEnd = false;
+  let timer = 0;
+  const tick = () => {
+    const reading = atEnd && document.visibilityState === 'visible' && !document.body.hasAttribute('data-search-open') && !load().includes(id);
+    if (reading && !timer) {
+      timer = window.setTimeout(() => {
+        timer = 0;
+        const ids = load();
+        if (!ids.includes(id)) save([...ids, id]);
+      }, DWELL_MS);
+    } else if (!reading && timer) {
+      clearTimeout(timer);
+      timer = 0;
+    }
+  };
   // 화면 위쪽을 아주 넓게 잡아서(rootMargin), 끝이 화면에 보이거나 화면 위로 지나갔으면 ‘겹침’이다.
   // 그러면 끝에 닿고 벗어나는 일이 늘 화면 아래 가장자리를 지나므로, 맨 아래에서 맨 위로 한 번에 뛰어도 알림이 온다.
-  let timer = 0;
-  const io = new IntersectionObserver(
+  new IntersectionObserver(
     (entries) => {
-      const atEnd = entries[entries.length - 1].isIntersecting;
-      if (atEnd && !timer) {
-        timer = window.setTimeout(() => {
-          const ids = load();
-          if (!ids.includes(id)) save([...ids, id]);
-          io.disconnect();
-        }, DWELL_MS);
-      } else if (!atEnd && timer) {
-        clearTimeout(timer);
-        timer = 0;
-      }
+      atEnd = entries[entries.length - 1].isIntersecting;
+      tick();
     },
     { rootMargin: '1000000px 0px 0px 0px' },
-  );
-  io.observe(mark);
+  ).observe(mark);
+  new MutationObserver(tick).observe(document.body, { attributes: true, attributeFilter: ['data-search-open'] });
+  document.addEventListener('visibilitychange', tick);
+  // 다른 탭에서 기록을 지웠으면 여기서 다시 읽은 것도 다시 센다.
+  addEventListener('storage', (e) => {
+    if (e.key === KEY || e.key === null) tick();
+  });
 }

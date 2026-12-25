@@ -12,8 +12,8 @@
       { "v": 80, "t": "Very poor" },
       { "v": 91, "t": "Below average" },
       { "v": 111, "t": "Above average" },
-      { "v": 125, "t": "Good" },
-      { "v": 143, "t": "Elite" }
+      { "v": 125, "t": "Great" },
+      { "v": 143, "t": "Excellent" }
     ],
     "note": "Rough cutoffs converted from FanGraphs' ERA- rules of thumb for starters. Relievers usually come out higher."
   },
